@@ -1,0 +1,5303 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.151870688673913,
+            54.526279292748086
+          ],
+          [
+            21.972136541773313,
+            54.24946339427723
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4311F",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.841193856606608,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.379537163847888,
+            52.143546083341036
+          ],
+          [
+            5.794175264180005,
+            51.220840293259734
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43156",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.83432775914451,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.16180936618426,
+            51.40990260545608
+          ],
+          [
+            23.203827208629907,
+            47.79709911939667
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4315D",
+        "layer": "MURI_VISTA",
+        "lengthM": 3.6130478170053095,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.220711654565775,
+            46.88220183224254
+          ],
+          [
+            23.262729192209044,
+            43.26939934840364
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4315E",
+        "layer": "MURI_VISTA",
+        "lengthM": 3.6130468113078904,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            34.273544312095275,
+            42.99767535096826
+          ],
+          [
+            34.35478417813525,
+            43.0139086995379
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43162",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.08284586555752882,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            34.35478417813525,
+            43.0139086995379
+          ],
+          [
+            34.38003158705467,
+            42.89610428951985
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43163",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.12047950313993619,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            34.38003158705467,
+            42.89610428951985
+          ],
+          [
+            35.807752948681866,
+            43.18163848387144
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43164",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.4559938401623256,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.302396920148445,
+            48.7816266389498
+          ],
+          [
+            4.673292989286745,
+            50.5011689952527
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43165",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.831010013884511,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.5653626275406305,
+            48.035294485307
+          ],
+          [
+            6.793046272699428,
+            44.64658289213052
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43166",
+        "layer": "MURI_VISTA",
+        "lengthM": 3.604243803396085,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.087582545153481,
+            43.82182578495959
+          ],
+          [
+            7.717739009303372,
+            42.09940651836941
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43167",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8340734170776658,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.45042350783573,
+            16.919354321122448
+          ],
+          [
+            8.029226209585707,
+            18.65576242637236
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43168",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8303348533890345,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.815862104067315,
+            11.914650288699312
+          ],
+          [
+            5.245443044783627,
+            10.169847930364527
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317A",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8356778510524965,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.1981376203615435,
+            9.542870606836024
+          ],
+          [
+            7.808759827646461,
+            8.67882212457164
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317B",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8277537236462478,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.52504831125268,
+            44.52034584753338
+          ],
+          [
+            43.24747523855738,
+            45.158889491245304
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317C",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.836979179204054,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.0189150774897,
+            45.44713701527297
+          ],
+          [
+            45.738589391329846,
+            46.09304983834559
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317D",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8369766249713726,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.745701295502435,
+            46.47387302792562
+          ],
+          [
+            47.19465567008885,
+            46.642512352481084
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317E",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.4795823727440378,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.52845908685278,
+            46.76789788367061
+          ],
+          [
+            50.12319125578198,
+            47.742548995542876
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317E",
+        "layer": "MURI_VISTA",
+        "lengthM": 2.7717467089093675,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            48.08803773021528,
+            30.202428316870364
+          ],
+          [
+            46.87749900217131,
+            27.8149685300425
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4317F",
+        "layer": "MURI_VISTA",
+        "lengthM": 2.6768205479289144,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.71716597016583,
+            18.27095938476714
+          ],
+          [
+            40.5122405749915,
+            17.977387821256617
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43180",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.818921960885638,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.2502589106033,
+            17.858604699008485
+          ],
+          [
+            43.053744654088156,
+            17.565006973845747
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43181",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8272275313090753,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.410265401907257,
+            20.585345087619388
+          ],
+          [
+            25.548932324978804,
+            20.40952410421839
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43182",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.152161177917967,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.557353896066687,
+            19.884300483856517
+          ],
+          [
+            23.565705048771903,
+            18.99820054832327
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43184",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.8861392878681847,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.582615301125877,
+            17.923399901996078
+          ],
+          [
+            23.63302624073093,
+            14.310599093320564
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43185",
+        "layer": "MURI_VISTA",
+        "lengthM": 3.6131524941522066,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            10.557538166815561,
+            7.21167272349349
+          ],
+          [
+            12.967544801551917,
+            5.91849781724759
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43186",
+        "layer": "MURI_VISTA",
+        "lengthM": 2.7350380833943326,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            15.99444580146193,
+            5.7408594297496744
+          ],
+          [
+            18.673146490361752,
+            6.227889048198328
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43187",
+        "layer": "MURI_VISTA",
+        "lengthM": 2.7226155126933773,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.64834630471607,
+            6.590857168083858
+          ],
+          [
+            22.44005698655208,
+            6.915816064132327
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43188",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.820940814943279,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.700418838899083,
+            9.070001813927538
+          ],
+          [
+            23.725583032989217,
+            7.249800162806123
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43189",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8203755896543254,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.641517695865275,
+            13.463002334165468
+          ],
+          [
+            23.69192902012702,
+            9.85019916396157
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4318A",
+        "layer": "MURI_VISTA",
+        "lengthM": 3.6131548608175046,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.557343584874366,
+            53.90656206917249
+          ],
+          [
+            7.465106001246539,
+            54.06231307474363
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4327E",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.18101421924788605,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.898429305680992,
+            54.31635066432121
+          ],
+          [
+            7.990275091965854,
+            54.158683595295265
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4327F",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.1824679509215729,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            12.695039846976771,
+            57.17094328563526
+          ],
+          [
+            13.377404982463096,
+            57.272009144035614
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432A3",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.6898090212960912,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            64.29783629186025,
+            42.24177103498956
+          ],
+          [
+            64.41827725400509,
+            41.56725828389555
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432AF",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.6851813458864666,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            61.30220212974353,
+            47.52478750894525
+          ],
+          [
+            61.57352267267737,
+            47.06194094964585
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432B2",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.5365088764160466,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            61.00181594888731,
+            47.34956963997964
+          ],
+          [
+            61.30182324675857,
+            47.52543384660947
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432B3",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.3477536454870794,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            62.75554709516022,
+            45.122356071444685
+          ],
+          [
+            62.87158715383987,
+            44.91928102381024
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432C0",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.23389050897825656,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            62.38564373322444,
+            46.07058907308543
+          ],
+          [
+            62.25945093818683,
+            45.99661488666009
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432C3",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.14627645667261416,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            62.22182769743639,
+            45.97456015188408
+          ],
+          [
+            62.09294285134925,
+            45.89900788577404
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432C3",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.14939694931713782,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            19.97274611246327,
+            4.946250028582799
+          ],
+          [
+            20.00443479983849,
+            4.774225725688893
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432CE",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.17491864878765398,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            19.48169526210103,
+            4.678400494123885
+          ],
+          [
+            19.45094130746437,
+            4.845350533580106
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432CF",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.16975900977629355,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.005506510140867,
+            3.526936796284507
+          ],
+          [
+            13.333469372525874,
+            3.6491453605262643
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "432D5",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.683058451018494,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            50.399297682907225,
+            31.28532558309999
+          ],
+          [
+            52.20350062208445,
+            31.30752834532532
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4340E",
+        "layer": "MURI_VISTA",
+        "lengthM": 1.8043395490833107,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            4.849187473521646,
+            16.72560083844544
+          ],
+          [
+            4.890160964156649,
+            16.847572660226998
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43430",
+        "layer": "MURI",
+        "lengthM": 0.12866993527443987,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.276656113446109,
+            23.95180411623611
+          ],
+          [
+            7.325597183207863,
+            24.09749420380897
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43430",
+        "layer": "MURI",
+        "lengthM": 0.15369069564034207,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.797605837083174,
+            25.502591853962535
+          ],
+          [
+            7.845004812736306,
+            25.64369136297174
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43430",
+        "layer": "MURI",
+        "lengthM": 0.1488480242919097,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.862812082598638,
+            34.512201152303824
+          ],
+          [
+            7.845004812736306,
+            34.56445934610876
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43433",
+        "layer": "MURI",
+        "lengthM": 0.055208855084165835,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.845004812736306,
+            34.56445934610876
+          ],
+          [
+            7.8195626480124405,
+            34.6338285456582
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43434",
+        "layer": "MURI",
+        "lengthM": 0.07388768227496119,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            4.966128691743564,
+            43.23630022863231
+          ],
+          [
+            4.998969208613776,
+            43.146636550398796
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43435",
+        "layer": "MURI",
+        "lengthM": 0.09548861053898378,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.085391165297779,
+            34.73443950857447
+          ],
+          [
+            8.460255590953494,
+            34.86774129833765
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43436",
+        "layer": "MURI",
+        "lengthM": 0.3978601573119087,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.679330700949549,
+            43.63534477802516
+          ],
+          [
+            6.33859291214975,
+            44.58768068712151
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4343D",
+        "layer": "MURI",
+        "lengthM": 1.0114573270635583,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.95285170333108,
+            31.35803841334145
+          ],
+          [
+            24.03183043505342,
+            30.96312652746646
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "434CB",
+        "layer": "MURI",
+        "lengthM": 0.4027319675290377,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.473237343917049,
+            44.62974287038126
+          ],
+          [
+            6.33859291214975,
+            44.58768068712151
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43561",
+        "layer": "MURI",
+        "lengthM": 0.141061512350163,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.473237343917049,
+            44.62974287038126
+          ],
+          [
+            6.506892140006642,
+            44.53718586928265
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43562",
+        "layer": "MURI",
+        "lengthM": 0.0984857540571188,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.506892140006642,
+            44.53718586928265
+          ],
+          [
+            6.793046272699428,
+            44.64658289213052
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43563",
+        "layer": "MURI",
+        "lengthM": 0.30635256856298204,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.793046272699428,
+            44.64658289213052
+          ],
+          [
+            7.087582545153481,
+            43.82182578495959
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43564",
+        "layer": "MURI",
+        "lengthM": 0.8757716035702916,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.087582545153481,
+            43.82182578495959
+          ],
+          [
+            6.802160814962463,
+            43.7190698518535
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43565",
+        "layer": "MURI",
+        "lengthM": 0.303355148058738,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            6.818293681618854,
+            43.67877396602211
+          ],
+          [
+            6.679583951410905,
+            43.63542392472915
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43567",
+        "layer": "MURI",
+        "lengthM": 0.1453258935443493,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.505822975467453,
+            34.74289681457518
+          ],
+          [
+            8.202741078336302,
+            34.62502321341593
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4357E",
+        "layer": "MURI",
+        "lengthM": 0.32519659010953356,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            7.845004812736306,
+            25.64369136297174
+          ],
+          [
+            8.114318923679832,
+            25.55113436187312
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43581",
+        "layer": "MURI",
+        "lengthM": 0.28477515482512095,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            45.81664824078553,
+            21.43488751292334
+          ],
+          [
+            45.68059420581071,
+            21.162773065341156
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4366F",
+        "layer": "MURI",
+        "lengthM": 0.30423177515816124,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.71465446967963,
+            19.28977694985508
+          ],
+          [
+            44.65534078039695,
+            19.17117498418148
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43671",
+        "layer": "MURI",
+        "lengthM": 0.13260671173799873,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.26814861281088,
+            19.36478369408054
+          ],
+          [
+            44.31069592696878,
+            19.43282876879256
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43692",
+        "layer": "MURI",
+        "lengthM": 0.08025214099708255,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.31069592696878,
+            19.43282876879256
+          ],
+          [
+            43.88148997533852,
+            19.50016360838067
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43693",
+        "layer": "MURI",
+        "lengthM": 0.43445567039365307,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            43.88148997533852,
+            19.50016360838067
+          ],
+          [
+            43.88989736250869,
+            19.57590583513895
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43694",
+        "layer": "MURI",
+        "lengthM": 0.07620740825754313,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            43.88989736250869,
+            19.57590583513895
+          ],
+          [
+            43.95814353887727,
+            19.56453602215596
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43695",
+        "layer": "MURI",
+        "lengthM": 0.06918679958055458,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            43.95814353887727,
+            19.56453602215596
+          ],
+          [
+            43.99929438535656,
+            19.81153990258397
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43696",
+        "layer": "MURI",
+        "lengthM": 0.2504082848319064,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            43.99929438535656,
+            19.81153990258397
+          ],
+          [
+            44.20675646758655,
+            19.770067400904693
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43697",
+        "layer": "MURI",
+        "lengthM": 0.21156673641841664,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            45.03845011350082,
+            21.4295354873881
+          ],
+          [
+            44.66690168970829,
+            21.61119789672772
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43699",
+        "layer": "MURI",
+        "lengthM": 0.4135812643118528,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            42.643932194861605,
+            21.93783666649825
+          ],
+          [
+            42.58543948586862,
+            21.5452037308543
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4369B",
+        "layer": "MURI",
+        "lengthM": 0.39696601763592243,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            42.58543948586862,
+            21.5452037308543
+          ],
+          [
+            42.33817935162422,
+            21.585385299179656
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4369C",
+        "layer": "MURI",
+        "lengthM": 0.25050375729645974,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.1968319953001,
+            20.2575858759635
+          ],
+          [
+            41.16317719921051,
+            20.01351917393939
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4369F",
+        "layer": "MURI",
+        "lengthM": 0.24637613589135984,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.16317719921051,
+            20.01351917393939
+          ],
+          [
+            41.31466165272707,
+            19.98827176501997
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A0",
+        "layer": "MURI",
+        "lengthM": 0.15357399296220378,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.31466165272707,
+            19.98827176501997
+          ],
+          [
+            41.3062542655569,
+            19.91252953826168
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A1",
+        "layer": "MURI",
+        "lengthM": 0.07620740825755294,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.3062542655569,
+            19.91252953826168
+          ],
+          [
+            40.63298161190252,
+            20.02195180851848
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A2",
+        "layer": "MURI",
+        "lengthM": 0.6821065161592889,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.63298161190252,
+            20.02195180851848
+          ],
+          [
+            40.68411449053127,
+            20.339400698070325
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A3",
+        "layer": "MURI",
+        "lengthM": 0.3215406175812964,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.922229816175665,
+            21.81769505070988
+          ],
+          [
+            41.03694015461338,
+            22.52985267871198
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A3",
+        "layer": "MURI",
+        "lengthM": 0.7213369177201957,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.03694015461338,
+            22.52985267871198
+          ],
+          [
+            41.350465012991,
+            22.478896157613406
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A4",
+        "layer": "MURI",
+        "lengthM": 0.3176387946444441,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            42.45849346588348,
+            22.298810675620683
+          ],
+          [
+            42.69334774427789,
+            22.260640314731212
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A4",
+        "layer": "MURI",
+        "lengthM": 0.23793593366826846,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.76514928751848,
+            21.92391486464572
+          ],
+          [
+            45.41314928484451,
+            21.59569854869316
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436A5",
+        "layer": "MURI",
+        "lengthM": 0.7263814057311756,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.11813707673687,
+            22.84122897291528
+          ],
+          [
+            39.22753409958474,
+            22.82441419857494
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C1",
+        "layer": "MURI",
+        "lengthM": 0.1106817294954006,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.22753409958474,
+            22.82441419857494
+          ],
+          [
+            39.28646155200269,
+            22.31946602018639
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C2",
+        "layer": "MURI",
+        "lengthM": 0.5083749674269812,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.28646155200269,
+            22.31946602018639
+          ],
+          [
+            39.22753409958474,
+            21.95756966073532
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C3",
+        "layer": "MURI",
+        "lengthM": 0.36666254189978015,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.22753409958474,
+            21.95756966073532
+          ],
+          [
+            38.61318889834831,
+            22.05015190924286
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C4",
+        "layer": "MURI",
+        "lengthM": 0.6212821412377274,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.61318889834831,
+            22.05015190924286
+          ],
+          [
+            38.67209110335733,
+            22.46251783912387
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C5",
+        "layer": "MURI",
+        "lengthM": 0.41655147326777486,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.67209110335733,
+            22.46251783912387
+          ],
+          [
+            38.89091039646203,
+            22.42886304303427
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C6",
+        "layer": "MURI",
+        "lengthM": 0.22139224994266107,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.89091039646203,
+            22.42886304303427
+          ],
+          [
+            39.11813707673687,
+            22.84122897291528
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C7",
+        "layer": "MURI",
+        "lengthM": 0.4708265331896197,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.15179187282646,
+            22.71499192831814
+          ],
+          [
+            39.19387930349515,
+            22.31946602018639
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436C8",
+        "layer": "MURI",
+        "lengthM": 0.397758841289212,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.18547191632499,
+            22.29421861126696
+          ],
+          [
+            38.94140521430089,
+            22.33628079452673
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CA",
+        "layer": "MURI",
+        "lengthM": 0.24766465694058767,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.94140521430089,
+            22.33628079452673
+          ],
+          [
+            39.15179187282646,
+            22.71499192831814
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CB",
+        "layer": "MURI",
+        "lengthM": 0.43322588674169393,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.74783333011561,
+            22.36152820344616
+          ],
+          [
+            38.80676078253356,
+            22.35312081627599
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CC",
+        "layer": "MURI",
+        "lengthM": 0.05952418674369752,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.80676078253356,
+            22.35312081627599
+          ],
+          [
+            38.77308073903504,
+            22.11748674883097
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CD",
+        "layer": "MURI",
+        "lengthM": 0.23802890385570033,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.77308073903504,
+            22.11748674883097
+          ],
+          [
+            38.71417853402602,
+            22.12589413600114
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CE",
+        "layer": "MURI",
+        "lengthM": 0.05949919254875377,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            38.71417853402602,
+            22.12589413600114
+          ],
+          [
+            38.74783333011561,
+            22.36152820344616
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436CF",
+        "layer": "MURI",
+        "lengthM": 0.2380253327705185,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.557776483444,
+            24.38975355157945
+          ],
+          [
+            29.65035873195154,
+            23.91005278211033
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D0",
+        "layer": "MURI",
+        "lengthM": 0.48855327341854543,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.65035873195154,
+            23.91005278211033
+          ],
+          [
+            29.87758541222638,
+            23.89321276036107
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D1",
+        "layer": "MURI",
+        "lengthM": 0.22784984213565104,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.87758541222638,
+            23.89321276036107
+          ],
+          [
+            29.8018431854681,
+            23.45559942156063
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D2",
+        "layer": "MURI",
+        "lengthM": 0.44411971270184636,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.8018431854681,
+            23.45559942156063
+          ],
+          [
+            29.19590537140184,
+            23.55658905723834
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D3",
+        "layer": "MURI",
+        "lengthM": 0.6142959718488449,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.19590537140184,
+            23.55658905723834
+          ],
+          [
+            29.23799280207052,
+            23.98579500886861
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D4",
+        "layer": "MURI",
+        "lengthM": 0.4312645368392073,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.23799280207052,
+            23.98579500886861
+          ],
+          [
+            29.44837946059613,
+            24.39816093874962
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D5",
+        "layer": "MURI",
+        "lengthM": 0.4629343433060471,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.44837946059613,
+            24.39816093874962
+          ],
+          [
+            29.557776483444,
+            24.38975355157945
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D6",
+        "layer": "MURI",
+        "lengthM": 0.10971960976510563,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.49046689126482,
+            24.28033128132265
+          ],
+          [
+            29.5662091180231,
+            23.85112532969238
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D7",
+        "layer": "MURI",
+        "lengthM": 0.4358378526804983,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.5662091180231,
+            23.85112532969238
+          ],
+          [
+            29.32211366704624,
+            23.89471940691313
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D8",
+        "layer": "MURI",
+        "lengthM": 0.24795772372790847,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.33054980316916,
+            23.96054759994918
+          ],
+          [
+            29.49046689126482,
+            24.28033128132265
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436D9",
+        "layer": "MURI",
+        "lengthM": 0.35754031652075763,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.33054980316916,
+            23.96054759994918
+          ],
+          [
+            29.32211366704624,
+            23.89471940691313
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436DA",
+        "layer": "MURI",
+        "lengthM": 0.0663665532559589,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.74294098045908,
+            23.80906314643261
+          ],
+          [
+            29.70050987552628,
+            23.56300346353795
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436DC",
+        "layer": "MURI",
+        "lengthM": 0.24969134188441364,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.73450834587999,
+            23.55658905723834
+          ],
+          [
+            29.76818838937851,
+            23.80906314643261
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436DE",
+        "layer": "MURI",
+        "lengthM": 0.2547106417968001,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.73849931904721,
+            24.44024836941831
+          ],
+          [
+            27.29394231527459,
+            24.34766612091077
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436DF",
+        "layer": "MURI",
+        "lengthM": 0.56310602447209,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.29394231527459,
+            24.34766612091077
+          ],
+          [
+            27.14245786175803,
+            23.42191937806211
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E0",
+        "layer": "MURI",
+        "lengthM": 0.9380589382081028,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.14245786175803,
+            23.42191937806211
+          ],
+          [
+            26.58701486553065,
+            23.51450162656965
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E1",
+        "layer": "MURI",
+        "lengthM": 0.5631060244720865,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.58701486553065,
+            23.51450162656965
+          ],
+          [
+            26.73849931904721,
+            24.44024836941831
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E2",
+        "layer": "MURI",
+        "lengthM": 0.9380589382081023,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.93272908083017,
+            24.3349254348207
+          ],
+          [
+            26.80580891122639,
+            24.35607350808093
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E3",
+        "layer": "MURI",
+        "lengthM": 0.12867000604209486,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.80580891122639,
+            24.35607350808093
+          ],
+          [
+            26.67116447945909,
+            23.57340383157868
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E4",
+        "layer": "MURI",
+        "lengthM": 0.7941668247428073,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.67116447945909,
+            23.57340383157868
+          ],
+          [
+            27.08353040934009,
+            23.50609423939949
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E5",
+        "layer": "MURI",
+        "lengthM": 0.4178232177918661,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.08353040934009,
+            23.50609423939949
+          ],
+          [
+            27.15113467786747,
+            23.92524070426928
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E6",
+        "layer": "MURI",
+        "lengthM": 0.4245634182733656,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.87314375081451,
+            23.97736237428952
+          ],
+          [
+            26.93272908083017,
+            24.3349254348207
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E7",
+        "layer": "MURI",
+        "lengthM": 0.3624937983048815,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            26.87314375081451,
+            23.97736237428952
+          ],
+          [
+            27.15113467786747,
+            23.92524070426928
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E8",
+        "layer": "MURI",
+        "lengthM": 0.28283497663737334,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.35681024604193,
+            24.83577427755006
+          ],
+          [
+            24.37365026779119,
+            23.8848053731909
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436E9",
+        "layer": "MURI",
+        "lengthM": 0.951117996565396,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.35681024604193,
+            24.83577427755006
+          ],
+          [
+            23.40584134168276,
+            24.98725873106662
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436EA",
+        "layer": "MURI",
+        "lengthM": 0.9629586682279234,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.40584134168276,
+            24.98725873106662
+          ],
+          [
+            23.41525863752915,
+            24.02903554110662
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436EB",
+        "layer": "MURI",
+        "lengthM": 0.9582694648365772,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.37365026779119,
+            23.87637273861181
+          ],
+          [
+            23.41525863752915,
+            24.02903554110662
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436EC",
+        "layer": "MURI",
+        "lengthM": 0.9704743418668546,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.29536767387862,
+            23.96095225662281
+          ],
+          [
+            23.4960127535349,
+            24.08828200207804
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436ED",
+        "layer": "MURI",
+        "lengthM": 0.8094326116208864,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.28106801928362,
+            24.76846468537087
+          ],
+          [
+            23.48171309893991,
+            24.8957944308261
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436EE",
+        "layer": "MURI",
+        "lengthM": 0.8094326116208764,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.28106801928362,
+            24.76846468537087
+          ],
+          [
+            24.29536767387862,
+            23.96095225662281
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436EF",
+        "layer": "MURI",
+        "lengthM": 0.8076390299534343,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.48171309893991,
+            24.8957944308261
+          ],
+          [
+            23.4960127535349,
+            24.08828200207805
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F0",
+        "layer": "MURI",
+        "lengthM": 0.8076390299534271,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.49275968340075,
+            24.27198535990941
+          ],
+          [
+            23.86870208940263,
+            24.28033128132265
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F1",
+        "layer": "MURI",
+        "lengthM": 0.37603503431823726,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.86870208940263,
+            24.28033128132265
+          ],
+          [
+            23.9206397657484,
+            24.02064289959361
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F2",
+        "layer": "MURI",
+        "lengthM": 0.26483122517793284,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.13208556932736,
+            25.52588695295369
+          ],
+          [
+            20.72118336164436,
+            25.42489731727598
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F3",
+        "layer": "MURI",
+        "lengthM": 0.5976914885014527,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.72118336164436,
+            25.42489731727598
+          ],
+          [
+            20.62862636054572,
+            24.84420691212915
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F4",
+        "layer": "MURI",
+        "lengthM": 0.5880205311738408,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.62862636054572,
+            24.84420691212915
+          ],
+          [
+            20.03950332081982,
+            24.93676391322776
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F5",
+        "layer": "MURI",
+        "lengthM": 0.596349523675717,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.03950332081982,
+            24.93676391322776
+          ],
+          [
+            20.13208556932736,
+            25.52588695295369
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F6",
+        "layer": "MURI",
+        "lengthM": 0.5963534427456855,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.19098777433638,
+            25.43330470444615
+          ],
+          [
+            20.63703374771589,
+            25.36596986485804
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F7",
+        "layer": "MURI",
+        "lengthM": 0.4510997572493578,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.63703374771589,
+            25.36596986485804
+          ],
+          [
+            20.56969890812778,
+            24.9283565260576
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F8",
+        "layer": "MURI",
+        "lengthM": 0.4427633847987291,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.56969890812778,
+            24.9283565260576
+          ],
+          [
+            20.12367818215719,
+            25.00409875281588
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436F9",
+        "layer": "MURI",
+        "lengthM": 0.4524062034384987,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.12367818215719,
+            25.00409875281588
+          ],
+          [
+            20.19098777433638,
+            25.43330470444615
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FA",
+        "layer": "MURI",
+        "lengthM": 0.43445175809769065,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            20.18434955113554,
+            25.39097544922701
+          ],
+          [
+            20.63051777569345,
+            25.32362215467242
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FB",
+        "layer": "MURI",
+        "lengthM": 0.4512233935563552,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.80783497913308,
+            26.06448992743184
+          ],
+          [
+            17.44745283669786,
+            25.96350029175413
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FC",
+        "layer": "MURI",
+        "lengthM": 0.6475414351453311,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            17.44745283669786,
+            25.96350029175413
+          ],
+          [
+            17.35487058819032,
+            25.36596986485804
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FD",
+        "layer": "MURI",
+        "lengthM": 0.6046603044729613,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.86588829581288,
+            25.97469859806443
+          ],
+          [
+            17.36327797536049,
+            25.89616545216602
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FE",
+        "layer": "MURI",
+        "lengthM": 0.503551336335407,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.85805061679341,
+            25.92411382867418
+          ],
+          [
+            17.35487058819032,
+            25.84567063432716
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "436FF",
+        "layer": "MURI",
+        "lengthM": 0.5029745706476529,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.8019141117031,
+            25.56180603866271
+          ],
+          [
+            17.29930379125071,
+            25.4832728927643
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43700",
+        "layer": "MURI",
+        "lengthM": 0.5035513363354106,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.79682410861747,
+            25.5289549061218
+          ],
+          [
+            17.29421378816508,
+            25.45042176022339
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43701",
+        "layer": "MURI",
+        "lengthM": 0.5035513363354076,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            17.36327797536049,
+            25.89616545216602
+          ],
+          [
+            17.29421378816508,
+            25.45042176022339
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43702",
+        "layer": "MURI",
+        "lengthM": 0.4510624134857724,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.86588829581288,
+            25.97469859806443
+          ],
+          [
+            16.79682410861747,
+            25.5289549061218
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43703",
+        "layer": "MURI",
+        "lengthM": 0.4510624134857689,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.80783497913308,
+            26.06448992743184
+          ],
+          [
+            16.71525273062554,
+            25.46695950053574
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43704",
+        "layer": "MURI",
+        "lengthM": 0.6046603044729719,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            16.71525273062554,
+            25.46695950053574
+          ],
+          [
+            17.35487058819032,
+            25.36596986485804
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43705",
+        "layer": "MURI",
+        "lengthM": 0.6475414351453295,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.09795483758415,
+            26.51053590081136
+          ],
+          [
+            13.5677592502762,
+            26.59468551473982
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43706",
+        "layer": "MURI",
+        "lengthM": 0.53683192744576,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5677592502762,
+            26.59468551473982
+          ],
+          [
+            13.47517700176866,
+            25.98034031350339
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43707",
+        "layer": "MURI",
+        "lengthM": 0.6212821412377308,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.01406523463592,
+            26.45038776626261
+          ],
+          [
+            13.63509408986428,
+            26.51053590081138
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43708",
+        "layer": "MURI",
+        "lengthM": 0.38371464222677776,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.00643640483102,
+            26.39976537312317
+          ],
+          [
+            13.62746526005941,
+            26.45991350767193
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43709",
+        "layer": "MURI",
+        "lengthM": 0.3837146422267468,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.95055902421038,
+            26.02898154365971
+          ],
+          [
+            13.57158787943877,
+            26.08912967820847
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370A",
+        "layer": "MURI",
+        "lengthM": 0.3837146422267462,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.94416818663245,
+            25.98657405776289
+          ],
+          [
+            13.56519704186084,
+            26.04672219231164
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370B",
+        "layer": "MURI",
+        "lengthM": 0.3837146422267451,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.00537258907661,
+            25.89619069957493
+          ],
+          [
+            13.47517700176866,
+            25.98034031350339
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370C",
+        "layer": "MURI",
+        "lengthM": 0.53683192744576,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.63509408986428,
+            26.51053590081137
+          ],
+          [
+            13.56519704186084,
+            26.04672219231164
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370D",
+        "layer": "MURI",
+        "lengthM": 0.4690509071645274,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.09795483758415,
+            26.51053590081136
+          ],
+          [
+            14.00537258907661,
+            25.89619069957493
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370E",
+        "layer": "MURI",
+        "lengthM": 0.6212821412377308,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            14.01406523463592,
+            26.45038776626262
+          ],
+          [
+            13.94416818663245,
+            25.98657405776289
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4370F",
+        "layer": "MURI",
+        "lengthM": 0.4690509071645319,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.33009911492448,
+            31.31595098267277
+          ],
+          [
+            24.01177915574902,
+            31.45059541444008
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43710",
+        "layer": "MURI",
+        "lengthM": 0.6948502004493422,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.01177915574902,
+            31.45059541444008
+          ],
+          [
+            24.1211761785969,
+            30.90358505279176
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43711",
+        "layer": "MURI",
+        "lengthM": 0.5578423113735671,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.41528656765465,
+            31.25185934413544
+          ],
+          [
+            23.95285170333108,
+            31.35803841334145
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43712",
+        "layer": "MURI",
+        "lengthM": 0.5479509739313129,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.49426529937693,
+            30.85694745826043
+          ],
+          [
+            24.03183043505342,
+            30.96312652746646
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43713",
+        "layer": "MURI",
+        "lengthM": 0.5479509739313727,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.45161074509261,
+            31.07023007379813
+          ],
+          [
+            23.84345468048321,
+            31.14762650740695
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43714",
+        "layer": "MURI",
+        "lengthM": 0.3994144184149562,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.4237645231035,
+            31.20946761028935
+          ],
+          [
+            23.83503234677281,
+            31.29070062153485
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43715",
+        "layer": "MURI",
+        "lengthM": 0.4192135790998441,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.41528656765465,
+            31.25185934413544
+          ],
+          [
+            23.49426529937693,
+            30.85694745826043
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43716",
+        "layer": "MURI",
+        "lengthM": 0.40273196752904744,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.84345468048321,
+            31.14762650740695
+          ],
+          [
+            23.88610923476756,
+            30.93434389186925
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43718",
+        "layer": "MURI",
+        "lengthM": 0.21750605759794164,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.33009911492448,
+            31.31595098267277
+          ],
+          [
+            23.43949613777235,
+            30.76894062102445
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43719",
+        "layer": "MURI",
+        "lengthM": 0.5578423113735685,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            23.43949613777235,
+            30.76894062102445
+          ],
+          [
+            24.1211761785969,
+            30.90358505279176
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371A",
+        "layer": "MURI",
+        "lengthM": 0.6948502004493533,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.85974774708112,
+            32.21513982706171
+          ],
+          [
+            28.40482830772942,
+            32.32584733944987
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371B",
+        "layer": "MURI",
+        "lengthM": 0.5562094667441767,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.40482830772942,
+            32.32584733944987
+          ],
+          [
+            28.51422533057729,
+            31.77881173039263
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371C",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607872,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.34383167685991,
+            32.24127746911237
+          ],
+          [
+            28.42474826849227,
+            31.83665716195831
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371D",
+        "layer": "MURI",
+        "lengthM": 0.4126319034718987,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.24678382001548,
+            32.22156675552341
+          ],
+          [
+            28.3208553905751,
+            31.85117471321662
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371E",
+        "layer": "MURI",
+        "lengthM": 0.3777259093170157,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.99167752154821,
+            32.16975389383509
+          ],
+          [
+            28.06574909210786,
+            31.7993618515283
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4371F",
+        "layer": "MURI",
+        "lengthM": 0.377725909317022,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.94963653956395,
+            32.16121524309271
+          ],
+          [
+            28.03055313119631,
+            31.75659493593865
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43720",
+        "layer": "MURI",
+        "lengthM": 0.4126319034719022,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.85974774708112,
+            32.2151398270617
+          ],
+          [
+            27.96914476992899,
+            31.66810421800446
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43721",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607843,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.94963653956395,
+            32.16121524309271
+          ],
+          [
+            28.34383167685991,
+            32.24127746911237
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43722",
+        "layer": "MURI",
+        "lengthM": 0.40224341673047026,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.06574909210786,
+            31.7993618515283
+          ],
+          [
+            28.3208553905751,
+            31.85117471321662
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43723",
+        "layer": "MURI",
+        "lengthM": 0.2603148020262953,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.03055313119631,
+            31.75659493593864
+          ],
+          [
+            28.42474826849227,
+            31.8366571619583
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43724",
+        "layer": "MURI",
+        "lengthM": 0.4022434167304709,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.96914476992899,
+            31.66810421800447
+          ],
+          [
+            28.51422533057729,
+            31.77881173039263
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43725",
+        "layer": "MURI",
+        "lengthM": 0.5562094667441733,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.52856334876628,
+            33.15060444662081
+          ],
+          [
+            33.07559895782353,
+            33.26000146946869
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43726",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607927,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            33.07559895782353,
+            33.26000146946869
+          ],
+          [
+            33.1849959806714,
+            32.71296586041146
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43727",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607774,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.52856334876628,
+            33.15060444662081
+          ],
+          [
+            32.63796037161416,
+            32.60356883756358
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43728",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607787,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.62179086016602,
+            33.08845038190531
+          ],
+          [
+            32.70108397375046,
+            32.69194821434616
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43729",
+        "layer": "MURI",
+        "lengthM": 0.40435302242102406,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.76419651994374,
+            33.11692888487373
+          ],
+          [
+            32.84348963352815,
+            32.72042671731458
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372A",
+        "layer": "MURI",
+        "lengthM": 0.4043530224210199,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            33.01667150540558,
+            33.16741922096115
+          ],
+          [
+            33.09596461899,
+            32.770917053402
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372B",
+        "layer": "MURI",
+        "lengthM": 0.4043530224210213,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.62179086016602,
+            33.0884503819053
+          ],
+          [
+            33.01667150540558,
+            33.16741922096115
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372C",
+        "layer": "MURI",
+        "lengthM": 0.40269939350170453,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.70108397375046,
+            32.69194821434616
+          ],
+          [
+            33.09596461899,
+            32.77091705340199
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372D",
+        "layer": "MURI",
+        "lengthM": 0.40269939350168504,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            32.63796037161416,
+            32.60356883756358
+          ],
+          [
+            33.1849959806714,
+            32.71296586041146
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372E",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607857,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.19933399886037,
+            34.07632594206054
+          ],
+          [
+            37.74636960791761,
+            34.18574821231734
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4372F",
+        "layer": "MURI",
+        "lengthM": 0.5578720200949113,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.74636960791761,
+            34.18574821231734
+          ],
+          [
+            37.85576663076552,
+            33.6387126032601
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43730",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607927,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.29094836161946,
+            34.02226361254471
+          ],
+          [
+            37.68744215549967,
+            34.10157335097997
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43731",
+        "layer": "MURI",
+        "lengthM": 0.40434807183438665,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.30356993735921,
+            33.95914990805515
+          ],
+          [
+            37.51071029306368,
+            34.00058371530226
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43732",
+        "layer": "MURI",
+        "lengthM": 0.21124366817579862,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.37153867996886,
+            33.61927482240486
+          ],
+          [
+            37.76803247384905,
+            33.69858456084012
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43733",
+        "layer": "MURI",
+        "lengthM": 0.4043480718343727,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.30873102170827,
+            33.5292903330033
+          ],
+          [
+            37.85576663076552,
+            33.6387126032601
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43734",
+        "layer": "MURI",
+        "lengthM": 0.5578720200949253,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.68744215549967,
+            34.10157335097997
+          ],
+          [
+            37.76803247384905,
+            33.69858456084013
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43735",
+        "layer": "MURI",
+        "lengthM": 0.41096808196017337,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.51071029306368,
+            34.00058371530226
+          ],
+          [
+            37.5786790356733,
+            33.66070862965198
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43736",
+        "layer": "MURI",
+        "lengthM": 0.34660470830287377,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.19933399886037,
+            34.07632594206054
+          ],
+          [
+            37.30873102170827,
+            33.5292903330033
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43737",
+        "layer": "MURI",
+        "lengthM": 0.5578670685607899,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            37.29094836161946,
+            34.02226361254471
+          ],
+          [
+            37.37153867996886,
+            33.61927482240486
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43738",
+        "layer": "MURI",
+        "lengthM": 0.4109680819601901,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.26230608158804,
+            27.61420834774602
+          ],
+          [
+            46.83677786037774,
+            26.774065067552414
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43739",
+        "layer": "MURI",
+        "lengthM": 0.9417616462252386,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.793926366809565,
+            26.289152456915495
+          ],
+          [
+            48.17354949164121,
+            26.09814472352143
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4373A",
+        "layer": "MURI",
+        "lengthM": 0.4249678471640909,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            48.17354949164121,
+            26.09814472352143
+          ],
+          [
+            47.8793636724609,
+            25.5097983003677
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4373B",
+        "layer": "MURI",
+        "lengthM": 0.6577969366336243,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.26230608158804,
+            27.61420834774604
+          ],
+          [
+            46.87749900217131,
+            27.8149685300425
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43742",
+        "layer": "MURI",
+        "lengthM": 0.43402896120528267,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.87749900217131,
+            27.8149685300425
+          ],
+          [
+            46.71760716148458,
+            27.51199962300937
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43743",
+        "layer": "MURI",
+        "lengthM": 0.3425719768852095,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.38939084553201,
+            26.52735067515169
+          ],
+          [
+            46.644236172648135,
+            26.39816002213676
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43744",
+        "layer": "MURI",
+        "lengthM": 0.2857207825471355,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.60086183673967,
+            25.912162514041526
+          ],
+          [
+            47.50098265705705,
+            25.70408921296772
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43745",
+        "layer": "MURI",
+        "lengthM": 0.2308037026432275,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.03679437463319,
+            26.72078264717463
+          ],
+          [
+            46.29680859702447,
+            26.67883512866826
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43746",
+        "layer": "MURI",
+        "lengthM": 0.2633761381647667,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.29680859702447,
+            26.67883512866826
+          ],
+          [
+            46.606166374099566,
+            27.291351276953964
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43747",
+        "layer": "MURI",
+        "lengthM": 0.6862057025029711,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.61201154755894,
+            27.30292448893929
+          ],
+          [
+            46.71760716148458,
+            27.51199962300937
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43747",
+        "layer": "MURI",
+        "lengthM": 0.23422819080280233,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.77108380760237,
+            44.43747711847998
+          ],
+          [
+            40.38050752270826,
+            44.59608807429166
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4375D",
+        "layer": "MURI",
+        "lengthM": 0.62972589262071,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.38050752270826,
+            44.59608807429166
+          ],
+          [
+            41.36515647056592,
+            44.95795918633382
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4375E",
+        "layer": "MURI",
+        "lengthM": 1.0490396809691398,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.36515647056592,
+            44.95795918633382
+          ],
+          [
+            41.52504831125268,
+            44.52034584753338
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4377A",
+        "layer": "MURI",
+        "lengthM": 0.4659086122988804,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.52504831125268,
+            44.52034584753338
+          ],
+          [
+            40.85180090500722,
+            44.2678717583391
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4377B",
+        "layer": "MURI",
+        "lengthM": 0.7190307613243875,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.31263558482038,
+            44.39410880293624
+          ],
+          [
+            51.66609930969238,
+            44.46144364252436
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4377F",
+        "layer": "MURI",
+        "lengthM": 0.35982021263784925,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.66609930969238,
+            44.46144364252436
+          ],
+          [
+            51.7250015147014,
+            44.17528950983156
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43780",
+        "layer": "MURI",
+        "lengthM": 0.29215348262872626,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.7250015147014,
+            44.17528950983156
+          ],
+          [
+            51.36313040265924,
+            44.09954728307328
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43781",
+        "layer": "MURI",
+        "lengthM": 0.36971284349469347,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            51.36313040265924,
+            44.09954728307328
+          ],
+          [
+            51.31263558482038,
+            44.39410880293624
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43782",
+        "layer": "MURI",
+        "lengthM": 0.298858186457317,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.06165046523304,
+            40.61540485219228
+          ],
+          [
+            52.40668155552595,
+            40.67433230461022
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43783",
+        "layer": "MURI",
+        "lengthM": 0.3500269959834243,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.40668155552595,
+            40.67433230461022
+          ],
+          [
+            52.4571763733648,
+            40.362930762998
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43784",
+        "layer": "MURI",
+        "lengthM": 0.3154689315083914,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.4571763733648,
+            40.362930762998
+          ],
+          [
+            52.1121452830719,
+            40.30402855798898
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43785",
+        "layer": "MURI",
+        "lengthM": 0.3500227464374795,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.1121452830719,
+            40.30402855798898
+          ],
+          [
+            52.06165046523304,
+            40.61540485219228
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43786",
+        "layer": "MURI",
+        "lengthM": 0.31544400964411806,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.74333050605759,
+            36.82829351427814
+          ],
+          [
+            53.12204163984899,
+            36.89562835386625
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43787",
+        "layer": "MURI",
+        "lengthM": 0.3846506252171228,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.12204163984899,
+            36.89562835386625
+          ],
+          [
+            53.18094384485804,
+            36.57581942508386
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43788",
+        "layer": "MURI",
+        "lengthM": 0.32518797745899314,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            53.18094384485804,
+            36.57581942508386
+          ],
+          [
+            52.81064009823677,
+            36.50007719832558
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43789",
+        "layer": "MURI",
+        "lengthM": 0.3779705672086862,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            52.81064009823677,
+            36.50007719832558
+          ],
+          [
+            52.74333050605759,
+            36.82829351427814
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4378A",
+        "layer": "MURI",
+        "lengthM": 0.3350470582721145,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            8.460255590953494,
+            34.86774129833765
+          ],
+          [
+            8.505822975467453,
+            34.74289681457519
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "437D9",
+        "layer": "MURI",
+        "lengthM": 0.13290045770183723,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            44.65534078039695,
+            19.17117498418149
+          ],
+          [
+            44.26814861281088,
+            19.36478369408055
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "437F2",
+        "layer": "MURI",
+        "lengthM": 0.43289965025254246,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            45.81664824078553,
+            21.43488751292334
+          ],
+          [
+            45.42953448793352,
+            21.62844438934933
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "437F3",
+        "layer": "MURI",
+        "lengthM": 0.4328063332010667,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            47.8793636724609,
+            25.5097983003677
+          ],
+          [
+            47.50098265705705,
+            25.70408921296772
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "437F6",
+        "layer": "MURI",
+        "lengthM": 0.4253482708757551,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.59438409926309,
+            35.43914221042129
+          ],
+          [
+            42.1829028226822,
+            35.55595707328191
+          ],
+          [
+            42.36690299038388,
+            34.62810427989569
+          ],
+          [
+            41.77852638621406,
+            34.51142478654214
+          ],
+          [
+            41.59438409926309,
+            35.43914221042129
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43808",
+        "layer": "MURI",
+        "lengthM": 3.091571478437634,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.62586228503616,
+            40.31919612678931
+          ],
+          [
+            41.21302111200804,
+            40.4366170524952
+          ],
+          [
+            41.40367539557413,
+            39.48325763361088
+          ],
+          [
+            40.81651656860225,
+            39.36583670790498
+          ],
+          [
+            40.62586228503616,
+            40.31919612678931
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43809",
+        "layer": "MURI",
+        "lengthM": 3.14204188411539,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.81244082202113,
+            44.20896955333008
+          ],
+          [
+            39.89667739439207,
+            44.22581531269147
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4380A",
+        "layer": "MURI",
+        "lengthM": 0.08590448028634332,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            39.89667739439207,
+            44.22581531269147
+          ],
+          [
+            40.08865821477431,
+            43.26582259743159
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4380B",
+        "layer": "MURI",
+        "lengthM": 0.979000842056169,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.08865821477432,
+            43.26582259743159
+          ],
+          [
+            41.01513981536969,
+            43.45110181353812
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4380C",
+        "layer": "MURI",
+        "lengthM": 0.9448261978601237,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            40.85180090500723,
+            44.2678717583391
+          ],
+          [
+            41.01513981536969,
+            43.45110181353812
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4380D",
+        "layer": "MURI",
+        "lengthM": 0.8329422203061764,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.38939084553201,
+            26.52735067515169
+          ],
+          [
+            45.91132714778967,
+            26.602650960993294
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4380E",
+        "layer": "MURI",
+        "lengthM": 0.48395767598717676,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.03197613898586,
+            27.387847183125892
+          ],
+          [
+            46.04840584971024,
+            27.49215552902316
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43811",
+        "layer": "MURI",
+        "lengthM": 0.10559434842031687,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            46.04840584971024,
+            27.49215552902316
+          ],
+          [
+            46.15263710567702,
+            27.475737960809973
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43813",
+        "layer": "MURI",
+        "lengthM": 0.10551630805921546,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            41.006278622106386,
+            20.290827925559295
+          ],
+          [
+            41.19777466717698,
+            20.2644221918178
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43912",
+        "layer": "MURI",
+        "lengthM": 0.1933080392847267,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.87859422948871,
+            39.19474994583049
+          ],
+          [
+            27.53878065679748,
+            39.12979167624432
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4393E",
+        "layer": "MURI",
+        "lengthM": 0.34596653157900353,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            31.52162522333236,
+            57.87817753924148
+          ],
+          [
+            36.40986009743563,
+            57.9724401627544
+          ],
+          [
+            36.40804237745687,
+            58.06670278626723
+          ],
+          [
+            31.5198075033536,
+            57.97244016275431
+          ],
+          [
+            31.52162522333236,
+            57.87817753924148
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "4393F",
+        "layer": "MURI",
+        "lengthM": 9.966847595133821,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            31.546551009052145,
+            56.58558573053621
+          ],
+          [
+            31.52162522333236,
+            57.87817753924148
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43940",
+        "layer": "MURI",
+        "lengthM": 1.292832115444888,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            31.5198075033536,
+            57.97244016275431
+          ],
+          [
+            31.42554487984077,
+            57.97062244277555
+          ],
+          [
+            31.45228507090456,
+            56.58393989961172
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43941",
+        "layer": "MURI",
+        "lengthM": 1.4812204903342612,
+        "category": "unresolved_source_linework"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            62.58910333050596,
+            45.03070642008468
+          ],
+          [
+            62.71879181079029,
+            45.104812318557045
+          ]
+        ]
+      },
+      "properties": {
+        "handle": "43945",
+        "layer": "MURI_VISTA",
+        "lengthM": 0.14936795542169562,
+        "category": "unresolved_source_linework"
+      }
+    }
+  ]
+}

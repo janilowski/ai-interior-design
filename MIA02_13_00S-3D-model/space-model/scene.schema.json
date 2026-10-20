@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mia02-13-00s:scene:1.0.0",
+  "title": "MIA02_13 floor00S editable source scene v1.0.0",
+  "description": "Project-specific scene data. Polygon extrusions retain source plan evidence and assumed elevations; GLB files are derived display and collision candidates. The schema validates structure only. Reference integrity, ring closure, polygon validity, finite numbers, bounds and collision constraints require semantic validation.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "title",
+    "coordinates",
+    "source",
+    "assumptions",
+    "limitations",
+    "materials",
+    "rooms",
+    "objects",
+    "viewpoints",
+    "editContract"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinates": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "const": "metre"
+        },
+        "handedness": {
+          "const": "right"
+        },
+        "upAxis": {
+          "const": "+Y"
+        },
+        "cadOriginXY": {
+          "$ref": "#/$defs/vec2"
+        },
+        "sourceFloorElevationM": {
+          "type": "number"
+        },
+        "localWalkingFloorY": {
+          "const": 0
+        },
+        "cadToScene": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sceneToCadXY": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sceneToSourceElevation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "unit",
+        "handedness",
+        "upAxis",
+        "cadOriginXY",
+        "sourceFloorElevationM",
+        "localWalkingFloorY",
+        "cadToScene",
+        "sceneToCadXY",
+        "sceneToSourceElevation"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dxfVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "originalDwgDecoded": {
+          "type": "boolean"
+        },
+        "buildingCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "fileName",
+        "sha256",
+        "dxfVersion",
+        "originalDwgDecoded",
+        "buildingCode",
+        "floorCode",
+        "unitEvidence"
+      ],
+      "additionalProperties": false
+    },
+    "assumptions": {
+      "type": "object",
+      "properties": {
+        "wallHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ceilingUndersideM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ceilingThicknessM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "slabThicknessM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "doorHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sillHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "glazingHeadM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "glazingThicknessM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "partitionHeightM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "railingTopBarBaseM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "railingTopBarDepthM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "wallHeightM",
+        "ceilingUndersideM",
+        "ceilingThicknessM",
+        "slabThicknessM",
+        "doorHeightM",
+        "sillHeightM",
+        "glazingHeadM",
+        "glazingThicknessM",
+        "partitionHeightM",
+        "railingTopBarBaseM",
+        "railingTopBarDepthM",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "materials": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/material"
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/room"
+      },
+      "minItems": 1
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      },
+      "minItems": 1
+    },
+    "viewpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/viewpoint"
+      },
+      "minItems": 0
+    },
+    "editContract": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceOfTruth": {
+          "const": "scene.json"
+        },
+        "derivedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "rotationUnit": {
+          "const": "radian"
+        },
+        "editableFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "futureActions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "validation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architectureProtection": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "identity",
+        "sourceOfTruth",
+        "derivedFiles",
+        "rotationUnit",
+        "editableFields",
+        "futureActions",
+        "validation",
+        "architectureProtection"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^[0-9A-F]+$"
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "positiveVec3": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ring": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vec2"
+      },
+      "minItems": 4,
+      "description": "Closed ring in object-local XZ plane. First and last points must be equal; geometric validity is checked separately."
+    },
+    "material": {
+      "type": "object",
+      "properties": {
+        "baseColor": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "baseColor",
+        "roughness"
+      ],
+      "additionalProperties": false
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "extrudedPolygon"
+        },
+        "outer": {
+          "$ref": "#/$defs/ring"
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ring"
+          },
+          "minItems": 0
+        },
+        "baseY": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "outer",
+        "holes",
+        "baseY",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotationY": {
+          "type": "number",
+          "description": "Yaw in radians about local positive Y."
+        },
+        "scale": {
+          "$ref": "#/$defs/positiveVec3"
+        }
+      },
+      "required": [
+        "position",
+        "rotationY",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "objectSource": {
+      "type": "object",
+      "properties": {
+        "handles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/handle"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Empty for newly authored objects; source-derived objects retain their real CAD references."
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Empty for newly authored objects; source-derived objects retain their real CAD references."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "handles",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "object": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "floors",
+            "walls",
+            "columns",
+            "sills",
+            "glazing",
+            "doors",
+            "partitions",
+            "railings",
+            "ceilings",
+            "unresolved",
+            "furniture",
+            "exhibits"
+          ]
+        },
+        "roomIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "References rooms[].sourceCode, not rooms[].id. Empty for unassociated objects."
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "materialId": {
+          "$ref": "#/$defs/id"
+        },
+        "collision": {
+          "type": "boolean",
+          "description": "Candidate collision export inclusion only; no validated physics collider or navmesh is implied."
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "source": {
+          "$ref": "#/$defs/objectSource"
+        },
+        "confidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verticalDimensions": {
+          "const": "assumed"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "roomIds",
+        "enabled",
+        "materialId",
+        "collision",
+        "transform",
+        "geometry",
+        "source",
+        "confidence",
+        "verticalDimensions"
+      ],
+      "additionalProperties": false
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floorObjectId": {
+          "$ref": "#/$defs/id"
+        },
+        "grossAreaM2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "netAreaM2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "polygonHandle": {
+          "$ref": "#/$defs/handle"
+        },
+        "labelHandle": {
+          "$ref": "#/$defs/handle"
+        },
+        "holeHandles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/handle"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "flatStairPlaceholder": {
+          "type": "boolean"
+        },
+        "stairLineLengthM": {
+          "type": "number",
+          "minimum": 0
+        },
+        "candidateWalkable": {
+          "type": "boolean",
+          "description": "Candidate room-floor area only. Does not establish a connected or safe navmesh."
+        },
+        "labelMatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labelPosition": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "id",
+        "sourceCode",
+        "name",
+        "floorObjectId",
+        "grossAreaM2",
+        "netAreaM2",
+        "polygonHandle",
+        "labelHandle",
+        "holeHandles",
+        "flatStairPlaceholder",
+        "stairLineLengthM",
+        "candidateWalkable",
+        "labelMatch",
+        "labelPosition"
+      ],
+      "additionalProperties": false
+    },
+    "viewpoint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "References rooms[].id, e.g. room-011."
+        },
+        "eye": {
+          "$ref": "#/$defs/vec3"
+        },
+        "target": {
+          "$ref": "#/$defs/vec3"
+        }
+      },
+      "required": [
+        "id",
+        "roomId",
+        "eye",
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

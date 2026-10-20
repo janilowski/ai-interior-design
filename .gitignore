@@ -1,0 +1,8 @@
+node_modules/
+.svelte-kit/
+build/
+.impeccable/review/
+test-results/
+.env
+.env.*
+!.env.example

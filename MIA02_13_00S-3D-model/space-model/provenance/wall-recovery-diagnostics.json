@@ -1,0 +1,32 @@
+{
+  "wall": {
+    "closedFaces": 81,
+    "closedAreaM2": 120.28354802000007,
+    "recoveredPieces": 129,
+    "recoveredAreaM2": 12.276936796740548,
+    "danglesLengthM": 185.18746230821165,
+    "cutsLengthM": 0.0,
+    "sourceSegments": 1238,
+    "pairCandidates": 249
+  },
+  "sill": {
+    "closedFaces": 25,
+    "closedAreaM2": 7.969544927923836,
+    "recoveredPieces": 2,
+    "recoveredAreaM2": 0.0377428099867171,
+    "danglesLengthM": 195.24823531150122,
+    "cutsLengthM": 55.5233741113232,
+    "sourceSegments": 1337,
+    "pairCandidates": 3
+  },
+  "partition": {
+    "closedFaces": 0,
+    "closedAreaM2": 0,
+    "recoveredPieces": 86,
+    "recoveredAreaM2": 0.3204587140926425,
+    "danglesLengthM": 80.91221589871206,
+    "cutsLengthM": 0.0,
+    "sourceSegments": 174,
+    "pairCandidates": 86
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "pass",
+  "objects": 669,
+  "rooms": 71,
+  "sourceHoles": 17,
+  "categories": {
+    "ceilings": 71,
+    "columns": 16,
+    "doors": 94,
+    "floors": 71,
+    "glazing": 42,
+    "railings": 51,
+    "walls": 211,
+    "partitions": 86,
+    "sills": 27
+  },
+  "geometryErrors": [],
+  "solidTopologyNotes": [
+    {
+      "objectId": "wall-b42e12347f43",
+      "note": "Source footprint contains touching inner boundaries. Display triangles are valid; welded solid topology is non-manifold. This is not a fabrication mesh."
+    }
+  ],
+  "glbChecks": {
+    "architecture.glb": {
+      "nodeIdentity": "pass",
+      "meshCount": 598,
+      "externalBuffers": false
+    },
+    "architecture-with-ceilings.glb": {
+      "nodeIdentity": "pass",
+      "meshCount": 669,
+      "externalBuffers": false
+    },
+    "collision.glb": {
+      "nodeIdentity": "pass",
+      "meshCount": 539,
+      "externalBuffers": false
+    }
+  }
+}

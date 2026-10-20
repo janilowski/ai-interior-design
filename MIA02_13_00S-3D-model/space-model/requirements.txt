@@ -1,0 +1,5 @@
+ezdxf==1.4.4
+numpy>=2.0,<3
+shapely==2.2.0
+trimesh==5.1.1
+jsonschema==4.26.0
