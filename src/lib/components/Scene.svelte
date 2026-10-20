@@ -1,0 +1,382 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { useTask, useThrelte } from '@threlte/core';
+  import {
+    AmbientLight, Box3, BoxHelper, Color, DirectionalLight, EdgesGeometry,
+    Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial,
+    PerspectiveCamera, PlaneGeometry, Raycaster, Vector2, Vector3
+  } from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import type { Scene } from '#lib/model-types.js';
+  import type { Project } from '#lib/project.js';
+  import { designGroup, disposeGroup, sourceGeometry } from '#lib/scene/geometry.js';
+  import { SceneMaterials } from '#lib/scene/materials.js';
+  import { EYE_HEIGHT, WALK_SPEED, WalkArea } from '#lib/scene/walk.js';
+
+  interface Props {
+    source: Scene;
+    project: Project;
+    selectedId: string | null;
+    roomCode: string;
+    onselect: (id: string) => void;
+    onroom?: (code: string) => void;
+    showCeilings: boolean;
+    command: { type: 'top' | 'home' | 'room' | 'walk' | 'orbit' | 'focus'; serial: number };
+    onerror?: (message: string) => void;
+    onmodechange?: (walking: boolean) => void;
+  }
+
+  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, command, onerror, onmodechange }: Props = $props();
+  const context = useThrelte();
+  const architecture = new Group();
+  const furniture = new Group();
+  const environment = new Group();
+  const meshes = new Map<string, Mesh>();
+  const surfaces = untrack(() => new SceneMaterials(source));
+  const raycaster = new Raycaster();
+  const mouse = new Vector2();
+  const keys = new Set<string>();
+  const look = new Vector3();
+  let controls: OrbitControls | undefined;
+  let camera: PerspectiveCamera;
+  let walkArea: WalkArea;
+  let selection: BoxHelper | LineSegments | undefined;
+  let ready = $state(false);
+  let walking = $state(false);
+  let yaw = 0;
+  let pitch = 0;
+  let pointer: { x: number; y: number; lastX: number; lastY: number; dragged: boolean } | undefined;
+  const ORBIT_POLAR_LIMIT = Math.PI / 2 - 0.025;
+  const WALK_LOOK_SPEED = 0.004;
+  const WALK_PITCH_LIMIT = Math.PI * 0.43;
+  const PICK_DRAG_THRESHOLD = 5;
+  const AMBIENT_LIGHT_INTENSITY = 0.3;
+  const HEMISPHERE_LIGHT_INTENSITY = 0.85;
+  const SUNLIGHT_INTENSITY = 2.2;
+
+  function exitWalk(): void {
+    if (!walking || !controls) {
+      return;
+    }
+    walking = false;
+    keys.clear();
+    controls.enabled = true;
+    controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(look), 5);
+    controls.target.y = 0.5;
+    camera.position.y = Math.max(camera.position.y, 4);
+    controls.update();
+    onmodechange?.(false);
+    context.invalidate();
+  }
+
+  function frame(box: Box3, mode: 'perspective' | 'top' = 'perspective'): void {
+    if (!controls || box.isEmpty()) {
+      return;
+    }
+    exitWalk();
+    const center = box.getCenter(new Vector3());
+    const size = box.getSize(new Vector3());
+    const aspect = Math.max(camera.aspect, 0.4);
+    const span = Math.max(size.z, size.x / aspect, 4);
+    const distance = span / (2 * Math.tan(camera.fov * Math.PI / 360));
+    controls.target.set(center.x, Math.min(center.y, 1), center.z);
+    if (mode === 'top') {
+      camera.position.set(center.x, distance * 1.12 + 4, center.z + 0.01);
+    } else {
+      camera.position.set(center.x + distance * 0.55, distance * 0.78 + 3, center.z + distance * 0.72);
+    }
+    controls.update();
+    context.invalidate();
+  }
+
+  function roomBounds(): Box3 {
+    const room = source.rooms.find((candidate) => candidate.sourceCode === roomCode);
+    const floor = room ? meshes.get(room.floorObjectId) : undefined;
+    return new Box3().setFromObject(floor ?? architecture);
+  }
+
+  function beginWalk(): void {
+    if (!controls) {
+      return;
+    }
+    const start = walkArea.start(roomCode, project.objects);
+    if (!start) {
+      onerror?.('W tym pomieszczeniu nie ma sprawdzonego miejsca na spacer. Wybierz np. przestrzeń 011. Schody są wyłączone.');
+      return;
+    }
+    controls.enabled = false;
+    walking = true;
+    yaw = 0;
+    pitch = 0;
+    camera.position.set(start[0], EYE_HEIGHT, start[1]);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(pitch, yaw, 0);
+    context.canvas.focus();
+    onmodechange?.(true);
+    context.invalidate();
+  }
+
+  function clearSelection(): void {
+    if (!selection) {
+      return;
+    }
+    context.scene.remove(selection);
+    selection.geometry.dispose();
+    if (Array.isArray(selection.material)) {
+      selection.material.forEach((material) => material.dispose());
+    } else {
+      selection.material.dispose();
+    }
+    selection = undefined;
+  }
+
+  function selectAt(event: PointerEvent): void {
+    if (walking || !pointer || pointer.dragged || event.button !== 0) {
+      return;
+    }
+    const rect = context.canvas.getBoundingClientRect();
+    mouse.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+    raycaster.setFromCamera(mouse, camera);
+    const hit = raycaster.intersectObjects([furniture, architecture], true).find((result) => {
+      const object = result.object;
+      return object.visible && typeof object.userData.objectId === 'string';
+    });
+    if (!hit) {
+      return;
+    }
+    const id = hit.object.userData.objectId as string;
+    onselect(id);
+    const original = source.objects.find((object) => object.id === id);
+    const added = project.objects.find((object) => object.id === id);
+    const code = added?.roomCode ?? original?.roomIds[0];
+    if (code) {
+      onroom?.(code);
+    }
+  }
+
+  function pointerDown(event: PointerEvent): void {
+    context.canvas.focus({ preventScroll: true });
+    pointer = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragged: false };
+  }
+
+  function pointerMove(event: PointerEvent): void {
+    if (!pointer) {
+      return;
+    }
+    if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > PICK_DRAG_THRESHOLD) {
+      pointer.dragged = true;
+    }
+    if (walking && event.buttons === 1) {
+      yaw -= (event.clientX - pointer.lastX) * WALK_LOOK_SPEED;
+      pitch = Math.max(-WALK_PITCH_LIMIT, Math.min(WALK_PITCH_LIMIT, pitch - (event.clientY - pointer.lastY) * WALK_LOOK_SPEED));
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      context.invalidate();
+    }
+    pointer.lastX = event.clientX;
+    pointer.lastY = event.clientY;
+  }
+
+  function keyDown(event: KeyboardEvent): void {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) {
+      return;
+    }
+    if (event.key === 'Escape' && walking) {
+      exitWalk();
+      return;
+    }
+    if (!walking || !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+      return;
+    }
+    event.preventDefault();
+    keys.add(event.code);
+  }
+
+  useTask((delta) => {
+    if (!walking || !ready) {
+      return;
+    }
+    const forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
+    const sideways = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'));
+    if (!forward && !sideways) {
+      return;
+    }
+    const distance = WALK_SPEED * Math.min(delta, 0.05) / Math.max(1, Math.hypot(forward, sideways));
+    const dx = (Math.cos(yaw) * sideways - Math.sin(yaw) * forward) * distance;
+    const dz = (-Math.sin(yaw) * sideways - Math.cos(yaw) * forward) * distance;
+    const [x, z] = walkArea.move([camera.position.x, camera.position.z], [dx, dz], project.objects);
+    camera.position.set(x, EYE_HEIGHT, z);
+    context.invalidate();
+  }, { running: () => walking, autoInvalidate: false });
+
+  onMount(() => {
+    camera = context.camera.current as PerspectiveCamera;
+    camera.fov = 40;
+    camera.near = 0.05;
+    camera.far = 500;
+    camera.updateProjectionMatrix();
+    context.scene.background = new Color('#e8ede8');
+    controls = new OrbitControls(camera, context.canvas);
+    controls.maxPolarAngle = ORBIT_POLAR_LIMIT;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 180;
+    controls.enableDamping = false;
+    controls.addEventListener('change', context.invalidate);
+    context.canvas.setAttribute('aria-label', 'Interaktywny model 3D. Przeciągnij, aby obrócić. Kółko myszy przybliża. Kliknij obiekt, aby go wybrać.');
+    context.canvas.tabIndex = 0;
+
+    for (const object of source.objects) {
+      if (!object.enabled) {
+        continue;
+      }
+      const mesh = new Mesh(sourceGeometry(object), surfaces.create(object));
+      mesh.position.set(...object.transform.position);
+      mesh.rotation.y = object.transform.rotationY;
+      mesh.scale.set(...object.transform.scale);
+      mesh.userData.objectId = object.id;
+      mesh.userData.category = object.category;
+      mesh.visible = object.category !== 'ceilings' || showCeilings;
+      mesh.receiveShadow = true;
+      architecture.add(mesh);
+      meshes.set(object.id, mesh);
+    }
+
+    const ground = new Mesh(new PlaneGeometry(200, 200), new MeshStandardMaterial({ color: '#e3e9e2', roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.14;
+    environment.add(ground);
+    environment.add(new AmbientLight('#ffffff', AMBIENT_LIGHT_INTENSITY));
+    environment.add(new HemisphereLight('#ffffff', '#9aafa2', HEMISPHERE_LIGHT_INTENSITY));
+    const sunlight = new DirectionalLight('#fff6e5', SUNLIGHT_INTENSITY);
+    sunlight.position.set(-15, 30, 20);
+    environment.add(sunlight);
+    context.scene.add(architecture, furniture, environment);
+    walkArea = new WalkArea(source);
+    context.canvas.addEventListener('pointerdown', pointerDown);
+    context.canvas.addEventListener('pointermove', pointerMove);
+    context.canvas.addEventListener('pointerup', selectAt);
+    const endPointer = () => { pointer = undefined; };
+    const keyUp = (event: KeyboardEvent) => { keys.delete(event.code); };
+    const clearKeys = () => { keys.clear(); pointer = undefined; };
+    const lostContext = (event: Event) => { event.preventDefault(); onerror?.('Kontekst WebGL został utracony. Zapis projektu jest zachowany; odśwież stronę, aby przywrócić widok.'); };
+    context.canvas.addEventListener('webglcontextlost', lostContext);
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('keydown', keyDown);
+    window.addEventListener('keyup', keyUp);
+    window.addEventListener('blur', clearKeys);
+    ready = true;
+    frame(roomBounds());
+
+    return () => {
+      ready = false;
+      controls?.removeEventListener('change', context.invalidate);
+      controls?.dispose();
+      context.canvas.removeEventListener('pointerdown', pointerDown);
+      context.canvas.removeEventListener('pointermove', pointerMove);
+      context.canvas.removeEventListener('pointerup', selectAt);
+      context.canvas.removeEventListener('webglcontextlost', lostContext);
+      window.removeEventListener('pointerup', endPointer);
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
+      window.removeEventListener('blur', clearKeys);
+      clearSelection();
+      context.scene.remove(architecture, furniture, environment);
+      disposeGroup(architecture);
+      disposeGroup(furniture);
+      disposeGroup(environment);
+      surfaces.dispose();
+      meshes.clear();
+    };
+  });
+
+  $effect(() => {
+    if (!ready) {
+      return;
+    }
+    for (const object of source.objects) {
+      const mesh = meshes.get(object.id);
+      if (mesh) {
+        surfaces.apply(mesh.material as MeshStandardMaterial, object, project.materialOverrides[object.id]);
+      }
+    }
+    surfaces.releaseUnused(project.materialOverrides);
+    context.invalidate();
+  });
+
+  $effect(() => {
+    if (!ready) {
+      return;
+    }
+    const objects = project.objects;
+    disposeGroup(furniture);
+    for (const object of objects) {
+      furniture.add(designGroup(object));
+    }
+    context.invalidate();
+  });
+
+  $effect(() => {
+    if (!ready) {
+      return;
+    }
+    for (const mesh of meshes.values()) {
+      if (mesh.userData.category === 'ceilings') {
+        mesh.visible = showCeilings;
+      }
+      if (mesh.userData.category === 'floors') {
+        const material = mesh.material as MeshStandardMaterial;
+        const object = source.objects.find((candidate) => candidate.id === mesh.userData.objectId);
+        material.emissive.set(object?.roomIds.includes(roomCode) ? '#547c69' : '#000000');
+        material.emissiveIntensity = 0.1;
+      }
+    }
+    context.invalidate();
+  });
+
+  $effect(() => {
+    if (!ready) {
+      return;
+    }
+    const id = selectedId;
+    // Project changes replace furniture meshes, so refresh the outline as well.
+    project.revision;
+    clearSelection();
+    const original = id ? meshes.get(id) : undefined;
+    const object = original ?? furniture.children.find((child) => child.userData.objectId === id);
+    if (object) {
+      object.updateWorldMatrix(true, true);
+      if (original) {
+        const line = new LineSegments(new EdgesGeometry(original.geometry, 30), new LineBasicMaterial({ color: '#267660', depthTest: false, transparent: true, opacity: 0.8 }));
+        line.matrix.copy(original.matrixWorld);
+        line.matrixAutoUpdate = false;
+        selection = line;
+      } else {
+        selection = new BoxHelper(object, '#267660');
+        (selection.material as LineBasicMaterial).depthTest = false;
+      }
+      selection.renderOrder = 10;
+      context.scene.add(selection);
+    }
+    context.invalidate();
+  });
+
+  $effect(() => {
+    if (!ready) {
+      return;
+    }
+    const next = command;
+    untrack(() => {
+      if (next.type === 'walk') {
+        beginWalk();
+      } else if (next.type === 'orbit') {
+        exitWalk();
+      } else if (next.type === 'home') {
+        frame(new Box3().setFromObject(architecture));
+      } else if (next.type === 'focus' && selectedId) {
+        const selected = meshes.get(selectedId) ?? furniture.children.find((child) => child.userData.objectId === selectedId);
+        frame(selected ? new Box3().setFromObject(selected) : roomBounds());
+      } else {
+        frame(roomBounds(), next.type === 'top' ? 'top' : 'perspective');
+      }
+    });
+  });
+</script>

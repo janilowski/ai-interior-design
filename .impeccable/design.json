@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-20T10:10:41Z",
+  "title": "Design System: Atelier",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Forest green", "tonalRamp": ["oklch(15% 0.0755 162.1)", "oklch(27% 0.0755 162.1)", "oklch(39% 0.0755 162.1)", "oklch(51% 0.0755 162.1)", "oklch(63% 0.0755 162.1)", "oklch(75% 0.0755 162.1)", "oklch(87% 0.0755 162.1)", "oklch(95% 0.0755 162.1)"] },
+      "accent-hover": { "role": "primary", "displayName": "Deep forest green", "tonalRamp": ["oklch(15% 0.0715 160.1)", "oklch(27% 0.0715 160.1)", "oklch(39% 0.0715 160.1)", "oklch(51% 0.0715 160.1)", "oklch(63% 0.0715 160.1)", "oklch(75% 0.0715 160.1)", "oklch(87% 0.0715 160.1)", "oklch(95% 0.0715 160.1)"] },
+      "accent-soft": { "role": "primary", "displayName": "Pale green selection", "tonalRamp": ["oklch(15% 0.0109 149.9)", "oklch(27% 0.0109 149.9)", "oklch(39% 0.0109 149.9)", "oklch(51% 0.0109 149.9)", "oklch(63% 0.0109 149.9)", "oklch(75% 0.0109 149.9)", "oklch(87% 0.0109 149.9)", "oklch(95% 0.0109 149.9)"] },
+      "selected-muted": { "role": "primary", "displayName": "Selected secondary ink", "tonalRamp": ["oklch(15% 0.0373 162.9)", "oklch(27% 0.0373 162.9)", "oklch(39% 0.0373 162.9)", "oklch(51% 0.0373 162.9)", "oklch(63% 0.0373 162.9)", "oklch(75% 0.0373 162.9)", "oklch(87% 0.0373 162.9)", "oklch(95% 0.0373 162.9)"] },
+      "surface": { "role": "neutral", "displayName": "Panel white", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(87% 0 0)", "oklch(95% 0 0)"] },
+      "surface-soft": { "role": "neutral", "displayName": "Soft panel", "tonalRamp": ["oklch(15% 0.0028 128.5)", "oklch(27% 0.0028 128.5)", "oklch(39% 0.0028 128.5)", "oklch(51% 0.0028 128.5)", "oklch(63% 0.0028 128.5)", "oklch(75% 0.0028 128.5)", "oklch(87% 0.0028 128.5)", "oklch(95% 0.0028 128.5)"] },
+      "surface-hover": { "role": "neutral", "displayName": "Hover surface", "tonalRamp": ["oklch(15% 0.0051 145.5)", "oklch(27% 0.0051 145.5)", "oklch(39% 0.0051 145.5)", "oklch(51% 0.0051 145.5)", "oklch(63% 0.0051 145.5)", "oklch(75% 0.0051 145.5)", "oklch(87% 0.0051 145.5)", "oklch(95% 0.0051 145.5)"] },
+      "canvas": { "role": "neutral", "displayName": "Mineral gray canvas", "tonalRamp": ["oklch(15% 0.0074 132.4)", "oklch(27% 0.0074 132.4)", "oklch(39% 0.0074 132.4)", "oklch(51% 0.0074 132.4)", "oklch(63% 0.0074 132.4)", "oklch(75% 0.0074 132.4)", "oklch(87% 0.0074 132.4)", "oklch(95% 0.0074 132.4)"] },
+      "ink": { "role": "neutral", "displayName": "Dark green ink", "tonalRamp": ["oklch(15% 0.0215 166.9)", "oklch(27% 0.0215 166.9)", "oklch(39% 0.0215 166.9)", "oklch(51% 0.0215 166.9)", "oklch(63% 0.0215 166.9)", "oklch(75% 0.0215 166.9)", "oklch(87% 0.0215 166.9)", "oklch(95% 0.0215 166.9)"] },
+      "muted": { "role": "neutral", "displayName": "Secondary ink", "tonalRamp": ["oklch(15% 0.0161 162.1)", "oklch(27% 0.0161 162.1)", "oklch(39% 0.0161 162.1)", "oklch(51% 0.0161 162.1)", "oklch(63% 0.0161 162.1)", "oklch(75% 0.0161 162.1)", "oklch(87% 0.0161 162.1)", "oklch(95% 0.0161 162.1)"] },
+      "line": { "role": "neutral", "displayName": "Panel divider", "tonalRamp": ["oklch(15% 0.0091 134.9)", "oklch(27% 0.0091 134.9)", "oklch(39% 0.0091 134.9)", "oklch(51% 0.0091 134.9)", "oklch(63% 0.0091 134.9)", "oklch(75% 0.0091 134.9)", "oklch(87% 0.0091 134.9)", "oklch(95% 0.0091 134.9)"] },
+      "line-strong": { "role": "neutral", "displayName": "Control border", "tonalRamp": ["oklch(15% 0.0139 145.5)", "oklch(27% 0.0139 145.5)", "oklch(39% 0.0139 145.5)", "oklch(51% 0.0139 145.5)", "oklch(63% 0.0139 145.5)", "oklch(75% 0.0139 145.5)", "oklch(87% 0.0139 145.5)", "oklch(95% 0.0139 145.5)"] },
+      "danger": { "role": "error", "displayName": "Error red", "tonalRamp": ["oklch(15% 0.1384 27.7)", "oklch(27% 0.1384 27.7)", "oklch(39% 0.1384 27.7)", "oklch(51% 0.1384 27.7)", "oklch(63% 0.1384 27.7)", "oklch(75% 0.1384 27.7)", "oklch(87% 0.1384 27.7)", "oklch(95% 0.1384 27.7)"] },
+      "warning-bg": { "role": "warning", "displayName": "Warm warning surface", "tonalRamp": ["oklch(15% 0.0239 85.8)", "oklch(27% 0.0239 85.8)", "oklch(39% 0.0239 85.8)", "oklch(51% 0.0239 85.8)", "oklch(63% 0.0239 85.8)", "oklch(75% 0.0239 85.8)", "oklch(87% 0.0239 85.8)", "oklch(95% 0.0239 85.8)"] },
+      "warning-ink": { "role": "warning", "displayName": "Warm warning ink", "tonalRamp": ["oklch(15% 0.0853 75.5)", "oklch(27% 0.0853 75.5)", "oklch(39% 0.0853 75.5)", "oklch(51% 0.0853 75.5)", "oklch(63% 0.0853 75.5)", "oklch(75% 0.0853 75.5)", "oklch(87% 0.0853 75.5)", "oklch(95% 0.0853 75.5)"] },
+      "error-bg": { "role": "error", "displayName": "Pale error surface", "tonalRamp": ["oklch(15% 0.0168 31.1)", "oklch(27% 0.0168 31.1)", "oklch(39% 0.0168 31.1)", "oklch(51% 0.0168 31.1)", "oklch(63% 0.0168 31.1)", "oklch(75% 0.0168 31.1)", "oklch(87% 0.0168 31.1)", "oklch(95% 0.0168 31.1)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Wordmark", "purpose": "Atelier brand; reduces to 1.125rem on narrow screens." },
+      "title": { "displayName": "Panel title", "purpose": "Compact panel hierarchy." },
+      "body": { "displayName": "Workspace body", "purpose": "Default workspace copy; 0.875rem from 1600px." },
+      "label": { "displayName": "Control label", "purpose": "Buttons and field headings; 0.8125rem from 1600px." },
+      "field": { "displayName": "Field text", "purpose": "Normal-weight property fields; 0.8125rem from 1600px." },
+      "caption": { "displayName": "Supporting detail", "purpose": "Context and secondary information; 0.75rem from 1600px." }
+    },
+    "shadows": [
+      { "name": "shadow", "value": "0 4px 18px rgb(35 50 40 / 9%)", "purpose": "Lift camera tools, overlay navigator and error notices." }
+    ],
+    "motion": [
+      { "name": "transition", "value": "160ms ease-out", "purpose": "Background and border state changes; disabled for reduced motion." },
+      { "name": "working", "value": "1s ease-out infinite alternate", "purpose": "Working dot fades to 0.3 opacity; disabled for reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "1600px" },
+      { "name": "compact", "value": "1200px" },
+      { "name": "overlay-navigator", "value": "1000px" },
+      { "name": "stacked-inspector", "value": "700px" }
+    ],
+    "tonalRampNote": "Ramps are synthesized OKLCH preview scales. Production colors are the exact primitives in DESIGN.md."
+  },
+  "components": [
+    {
+      "name": "Outlined action",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "White outlined project action.",
+      "html": "<button class=\"ds-button\" aria-label=\"Eksportuj\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0m-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 124.69V32a8 8 0 0 0-16 0v92.69L93.66 98.34a8 8 0 0 0-11.32 11.32Z\"/></svg><span>Eksportuj</span></button>",
+      "css": ".ds-button { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-3); border:1px solid var(--line-strong); border-radius:var(--radius-sm); background:var(--surface); color:var(--ink); font-family:'Inter Variable',sans-serif; font-size:var(--text-sm); font-weight:500; cursor:pointer; transition:background-color var(--transition),border-color var(--transition); } .ds-button svg { width:var(--icon-size); height:var(--icon-size); flex:none; } .ds-button:not(:disabled):hover { background:var(--surface-hover); } .ds-button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } .ds-button:disabled { cursor:default; opacity:0.42; } @media(prefers-reduced-motion:reduce) { .ds-button { transition:none; } }"
+    },
+    {
+      "name": "Quiet action",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Transparent import or secondary editing action.",
+      "html": "<button class=\"ds-quiet\" aria-label=\"Importuj\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M224 144v64a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-64a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0M93.66 77.66L120 51.31V144a8 8 0 0 0 16 0V51.31l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32\"/></svg><span>Importuj</span></button>",
+      "css": ".ds-quiet { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--control-height); padding:0 var(--space-3); border:1px solid transparent; border-radius:var(--radius-sm); background:transparent; color:var(--ink); font-family:'Inter Variable',sans-serif; font-size:var(--text-sm); font-weight:500; cursor:pointer; transition:background-color var(--transition),border-color var(--transition); } .ds-quiet svg { width:var(--icon-size); height:var(--icon-size); flex:none; } .ds-quiet:not(:disabled):hover { background:var(--surface-hover); } .ds-quiet:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } .ds-quiet:disabled { cursor:default; opacity:0.42; } @media(prefers-reduced-motion:reduce) { .ds-quiet { transition:none; } }"
+    },
+    {
+      "name": "Send action",
+      "kind": "button",
+      "refersTo": "button-send",
+      "description": "Green icon action in the conversation composer.",
+      "html": "<button class=\"ds-send\" aria-label=\"Wyślij wiadomość\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M227.32 28.68a16 16 0 0 0-15.66-4.08h-.15L19.57 82.84a16 16 0 0 0-2.49 29.8L102 154l41.3 84.87a15.86 15.86 0 0 0 14.44 9.13q.69 0 1.38-.06a15.88 15.88 0 0 0 14-11.51l58.2-191.94v-.15a16 16 0 0 0-4-15.66m-69.49 203.17l-.05.14v-.07l-40.06-82.3l48-48a8 8 0 0 0-11.31-11.31l-48 48l-82.33-40.06h-.07h.14L216 40Z\"/></svg></button>",
+      "css": ".ds-send { display:inline-flex; align-items:center; justify-content:center; width:var(--space-8); min-height:var(--space-8); border:0; border-radius:var(--radius-sm); background:var(--accent); color:var(--surface); cursor:pointer; transition:background-color var(--transition); } .ds-send svg { width:var(--icon-size); height:var(--icon-size); flex:none; } .ds-send:not(:disabled):hover { background:var(--accent-hover); } .ds-send:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } .ds-send:disabled { cursor:default; opacity:0.42; } @media(prefers-reduced-motion:reduce) { .ds-send { transition:none; } }"
+    },
+    {
+      "name": "Property input",
+      "kind": "input",
+      "refersTo": "property-input",
+      "description": "Numeric field with its visible unit.",
+      "html": "<label class=\"ds-field\">Obrót <span class=\"ds-unit\"><input type=\"number\" step=\"15\" value=\"0\" aria-label=\"Obrót w stopniach\"/><span>°</span></span></label>",
+      "css": ".ds-field { display:flex; flex-direction:column; gap:var(--space-2); min-width:0; color:var(--ink); font-family:'Inter Variable',sans-serif; font-size:var(--text-sm); } .ds-unit { display:flex; align-items:center; min-height:var(--control-height); border:1px solid var(--line); background:var(--surface-soft); border-radius:var(--radius-sm); padding:0 var(--space-2); gap:var(--space-2); } .ds-unit input { border:0; background:transparent; color:inherit; min-width:0; width:100%; padding:var(--space-2) 0; font:inherit; font-variant-numeric:tabular-nums; caret-color:var(--accent); transition:background-color var(--transition),border-color var(--transition); } .ds-unit > span { color:var(--muted); } .ds-unit input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } @media(prefers-reduced-motion:reduce) { .ds-unit input { transition:none; } }"
+    },
+    {
+      "name": "Navigator",
+      "kind": "nav",
+      "refersTo": "navigator",
+      "description": "Underlined tabs and the selected room row.",
+      "html": "<div class=\"ds-navigator\"><div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Nawigator\"><button role=\"tab\" aria-selected=\"true\">Przestrzenie</button><button role=\"tab\" aria-selected=\"false\">Obiekty</button></div><button class=\"ds-row\" aria-pressed=\"true\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"m219.31 108.68l-80-80a16 16 0 0 0-22.62 0l-80 80A15.87 15.87 0 0 0 32 120v96a8 8 0 0 0 8 8h64a8 8 0 0 0 8-8v-56h32v56a8 8 0 0 0 8 8h64a8 8 0 0 0 8-8v-96a15.87 15.87 0 0 0-4.69-11.32M208 208h-48v-56a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8v56H48v-88l80-80l80 80Z\"/></svg><span class=\"ds-row-text\"><span>Sala główna</span><span class=\"ds-row-subtitle\">Przestrzeń 011</span></span></button></div>",
+      "css": ".ds-navigator { background:var(--surface-soft); color:var(--ink); font-family:'Inter Variable',sans-serif; font-size:var(--text-sm); } .ds-tabs { display:flex; padding:0 var(--space-3); border-bottom:1px solid var(--line); gap:var(--space-4); } .ds-tabs button { display:flex; align-items:center; padding:var(--space-3) var(--space-1); margin-bottom:-1px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font:inherit; cursor:pointer; } .ds-tabs button[aria-selected=true] { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; } .ds-row { display:flex; align-items:center; text-align:left; gap:var(--space-3); width:100%; padding:var(--space-3) var(--space-2); border:0; border-radius:var(--radius-sm); background:var(--accent-soft); color:var(--accent); font:inherit; cursor:pointer; } .ds-row svg { width:1rem; height:1rem; flex:none; } .ds-row-text { display:flex; flex-direction:column; gap:var(--space-1); font-weight:500; } .ds-row-subtitle { color:var(--selected-muted); font-size:var(--text-xs); font-weight:400; } .ds-tabs button,.ds-row { transition:background-color var(--transition),border-color var(--transition); } .ds-tabs button:hover,.ds-row:hover { background:var(--surface-hover); } .ds-tabs button:focus-visible,.ds-row:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } @media(prefers-reduced-motion:reduce) { .ds-tabs button,.ds-row { transition:none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Architect's workspace",
+    "overview": "A calm, polished tool for inspecting and arranging space. The 3D scene leads; quiet type and compact, readable panels keep manual editing and the assistant close to the work.",
+    "keyCharacteristics": ["Dominant 3D scene.", "White panels and a mineral gray canvas.", "Forest green selection and actions.", "Compact controls with explicit states."],
+    "rules": [],
+    "dos": ["Do keep the scene dominant and controls close to the work.", "Do reuse global tokens and established controls.", "Do retain readable states, units and accessible labels."],
+    "donts": ["Don't add decorative eyebrows or unnecessary numbering.", "Don't replace packaged fonts or the existing icon family."]
+  }
+}
