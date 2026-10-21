@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
 import { access, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -6,11 +8,12 @@ import { parseProject, type Project } from '../project.js';
 import { CodexError, CodexRpc, type RpcMessage } from './codex-rpc.js';
 import { SceneTools, SCENE_TOOLS } from './scene-tools.js';
 
+const RESPONSE_LANGUAGES = { pl: 'Polish', en: 'English', it: 'Italian' } as const;
+
 const TURN_TIMEOUT_MS = 180_000;
 const MAX_MESSAGE_LENGTH = 4_000;
 const MAX_CONVERSATIONS = 20;
 const CONVERSATION_TTL_MS = 30 * 60_000;
-const LOGIN_INSTRUCTION = 'W terminalu tego projektu uruchom bunx --bun @openai/codex login, wybierz logowanie ChatGPT, a następnie odśwież połączenie.';
 
 // The internal code_mode_host routes dynamic tools; disabling it also blocks scene callbacks.
 const DISABLED_FEATURES = ['shell_tool', 'shell_snapshot', 'apps', 'plugins', 'remote_plugin', 'hooks', 'memories', 'multi_agent', 'multi_agent_v2', 'browser_use', 'browser_use_external', 'computer_use', 'image_generation', 'view_image', 'code_mode', 'skill_search', 'skill_mcp_dependency_install', 'tool_suggest', 'goals', 'sleep_tool'];
@@ -32,22 +35,23 @@ export type CodexStatus = {
 	instruction: string | null;
 };
 
-const DESIGN_INSTRUCTIONS = `Jesteś agentem projektowania wnętrz w lokalnym demonstratorze. Odpowiadaj krótko po polsku. Rzeczywiste zmiany wykonuj wyłącznie przez applySceneChanges, nigdy przez sam opis. Narzędzia sceny są jedynymi dozwolonymi narzędziami. Nie czytaj ani nie zapisuj plików, nie uruchamiaj poleceń, nie używaj sieci, skilli, pluginów ani dodatkowych agentów.
-Geometria oryginalnej architektury jest chroniona: nie zmieniaj pozycji, obrotu, wymiarów, kształtu ani istnienia ścian i pozostałych obiektów źródłowych. ICH MATERIAŁY SĄ EDYTOWALNE. Wykonuj zmianę powierzchni przez setSurfaceMaterial: {type:"setSurfaceMaterial",ids:[dokładne identyfikatory źródłowe],material:{finish:"paint"|"stone"|"brick"|"wood"|"concrete",color:"#rrggbb",roughness:0..1,textureScale:0.1..5}}. textureScale oznacza metry na powtarzany kafel tekstury. material:null przywraca oryginalny materiał. To nadpisanie wyglądu projektu, bez modyfikacji danych CAD i geometrii. Pobierz rzeczywiste identyfikatory przez inspectRoom; nie wymyślaj identyfikatorów i nie używaj design- dla architektury. setMaterial zmienia tylko kolor dodanego wyposażenia.
+const DESIGN_INSTRUCTIONS = `Jesteś agentem projektowania wnętrz w lokalnym demonstratorze. Rzeczywiste zmiany wykonuj wyłącznie przez applySceneChanges, nigdy przez sam opis. Narzędzia sceny są jedynymi dozwolonymi narzędziami. Nie czytaj ani nie zapisuj plików, nie uruchamiaj poleceń, nie używaj sieci, skilli, pluginów ani dodatkowych agentów.
+Geometria oryginalnej architektury jest chroniona: nie zmieniaj pozycji, obrotu, wymiarów, kształtu ani istnienia ścian i pozostałych obiektów źródłowych. ICH MATERIAŁY SĄ EDYTOWALNE. Wykonuj zmianę powierzchni przez setSurfaceMaterial: {type:"setSurfaceMaterial",ids:[dokładne identyfikatory architektury lub wyposażenia],material:{finish:"paint"|"stone"|"brick"|"wood"|"concrete",color:"#rrggbb",roughness:0..1,textureScale:0.1..5,bumpStrength:0..2}}. textureScale oznacza metry na powtarzany kafel tekstury, bumpStrength siłę optycznej wypukłości (0=płaska, 1=domyślna, 2=mocna). Materiał wyposażenia obejmuje jego nieprzezroczyste powierzchnie, nie szkło ani metalowe ramy. material:null przywraca oryginalny materiał. To nadpisanie wyglądu projektu, bez modyfikacji danych CAD i geometrii. Pobierz rzeczywiste identyfikatory przez inspectRoom; nie wymyślaj identyfikatorów i nie używaj design- dla architektury. setMaterial zmienia tylko kolor dodanego wyposażenia.
 Prośba o kamienne ściany zamku oznacza finish:"stone" z rzeczywistą teksturą, nie sam szary kolor i nie dobudowane panele. Użyj domyślnych parametrów z materialFinishes, jeśli użytkownik nie poda innych. Jeśli nie wskazano zakresu zmiany ścian, użyj ścian w zaznaczonym pomieszczeniu (inspectRoom z category:"walls"). Ściana może należeć do kilku pomieszczeń; nadpisanie obejmuje cały obiekt, więc wspomnij o współdzieleniu, jeśli dotyczy. Bieżące uprawnienia i materiały z narzędzi mają pierwszeństwo nad dawnymi odpowiedziami w historii, które mogły błędnie odmawiać zmian materiałów.
 Jednostki: metry, Y-up, podłoga Y=0. position jest środkiem XZ oraz wysokością PODSTAWY Y. dimensions=[szerokość,wysokość,głębokość]; rotationY w radianach. roomCode jest kodem np. 011, nie identyfikatorem room-011. Nowe obiekty: id zaczyna się design-, origin=ai, bez pochodzenia CAD. Dozwolone kind: showcase (gablota), pedestal (postument), panel, bench (ławka). Kolor #rrggbb.
+Lampy mają osobną kolekcję lights: addLight z pełnym light={id:"light-...",name,kind:"ceiling"|"spot"|"point",roomCode,position:[x,y,z],target:[x,y,z],color:"#rrggbb",power:0..10000,range:1..30,angle:0.1..1.5707963267948966,enabled:true,origin:"ai"}. power to lumeny, range to metry, angle to połowa kąta stożka w radianach. position lampy to rzeczywista wysokość źródła, nie podstawa mebla; lampę sufitową umieść około 0.15 m poniżej assumedHeightM, a target na oświetlanej powierzchni. Punktowe światło nie ma kierunku. Maksymalnie 8 lamp łącznie; sprawdź lightLimits.remaining. updateLight używa {id,patch:{zmieniane pola}}, bez zmiany id ani origin; removeLight usuwa lampę. setLighting:{daylight:0..1} reguluje światło dzienne. Lampy i ich zmiany korzystają z tej samej atomowej transakcji co meble i materiały. Nie dodawaj lamp przez addObject i nie zmieniaj geometrii sufitu. Dane nie są obliczeniem fotometrycznym.
 Przed aranżacją przeczytaj inspectRoom. Geometria podłogi jest lokalnym polygonem XZ: transform.position=[x,y,z], rotationY i scale przekształcają jej punkty w scenę. Unikaj ścian, kolumn, otworów i nakładania wyposażenia. Wszystkie narożniki obiektu muszą mieścić się w wybranym pomieszczeniu. Katalog rooms jest wejściem, nie musisz odczytywać całego modelu. Zawsze używaj expectedRevision podanego w kontekście. Wszystkie narzędzia zapisujące w jednej turze składają się na JEDNĄ transakcję i jedną pozycję undo. Błąd narzędzia anuluje całą turę.
 Model powstał z planu 2D: wysokości i materiały są założeniami. Schody i pochyłości są nierozwiązane i wyłączone ze spaceru. Nie przedstawiaj go jako zweryfikowanego BIM. Nie twierdź, że wykonałeś zmianę, jeśli narzędzie jej nie przyjęło.`;
 
 async function connect(disabledMcpNames: readonly string[] = []): Promise<{ rpc: CodexRpc; directory: string; config: Record<string, unknown> }> {
 	if (disabledMcpNames.some((name) => !/^[A-Za-z0-9_-]+$/.test(name))) {
-		throw new CodexError('Konfiguracja zawiera nazwę MCP, której CLI nie pozwala bezpiecznie wyłączyć. Użyj nazw z liter, cyfr, łączników i podkreśleń.', 'UNSAFE_CONFIG');
+		throw new CodexError(m.err_unsafe_mcp(), 'UNSAFE_CONFIG');
 	}
 	const entry = resolve('node_modules/@openai/codex/bin/codex.js');
 	try {
 		await access(entry);
 	} catch {
-		throw new CodexError('Brakuje lokalnego Codex CLI. Uruchom bun install.', 'NOT_INSTALLED');
+		throw new CodexError(m.err_codex_not_installed(), 'NOT_INSTALLED');
 	}
 	const directory = await mkdtemp(join(tmpdir(), 'interior-codex-'));
 	const args = [
@@ -114,13 +118,13 @@ export async function getCodexStatus(): Promise<CodexStatus> {
 		session = await connect();
 		const { account, models } = await accountAndModels(session.rpc);
 		if (account?.type !== 'chatgpt') {
-			return { available: true, authenticated: false, account, models: [], rateLimits: null, message: account ? 'Wykryto inne logowanie. Demo wymaga konta ChatGPT; płatne API jest wyłączone.' : 'Codex wymaga zalogowania przez ChatGPT.', instruction: LOGIN_INSTRUCTION };
+			return { available: true, authenticated: false, account, models: [], rateLimits: null, message: account ? m.err_login_wrong_type() : m.err_login_required(), instruction: m.err_login_instruction() };
 		}
 		const rateLimits = await readLimits(session.rpc);
 		const exhausted = [rateLimits?.primary, rateLimits?.secondary].some((window) => window && window.usedPercent >= 100);
-		return { available: true, authenticated: true, account, models, rateLimits, message: exhausted ? 'Wykorzystano limit Codex. Poczekaj na jego odnowienie; edytor ręczny działa.' : 'Połączono z lokalnym Codex przez konto ChatGPT.', instruction: exhausted ? 'Poczekaj na odnowienie limitu widocznego na koncie ChatGPT. Demo nie przełącza się na płatne API.' : null };
+		return { available: true, authenticated: true, account, models, rateLimits, message: exhausted ? m.err_status_limit() : m.err_status_connected(), instruction: exhausted ? m.err_limit_instruction() : null };
 	} catch (reason) {
-		return { available: false, authenticated: false, account: null, models: [], rateLimits: null, message: reason instanceof CodexError ? reason.message : 'Nie udało się połączyć z lokalnym Codex.', instruction: reason instanceof CodexError && reason.code === 'NOT_INSTALLED' ? 'Uruchom bun install w katalogu projektu.' : LOGIN_INSTRUCTION };
+		return { available: false, authenticated: false, account: null, models: [], rateLimits: null, message: reason instanceof CodexError ? reason.message : m.err_codex_connect(), instruction: reason instanceof CodexError && reason.code === 'NOT_INSTALLED' ? m.err_install_instruction() : m.err_login_instruction() };
 	} finally {
 		if (session) {
 			session.rpc.close();
@@ -131,25 +135,25 @@ export async function getCodexStatus(): Promise<CodexStatus> {
 
 export async function runDesignTurn(source: Scene, input: unknown, signal?: AbortSignal) {
 	if (chatRunning) {
-		throw new CodexError('Codex kończy poprzednią wiadomość. Poczekaj na odpowiedź.', 'BUSY');
+		throw new CodexError(m.err_codex_busy(), 'BUSY');
 	}
 	if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-		throw new CodexError('Nieprawidłowa wiadomość.', 'INVALID_INPUT');
+		throw new CodexError(m.err_invalid_message(), 'INVALID_INPUT');
 	}
 	const body = input as Record<string, unknown>;
 	if (typeof body.message !== 'string' || !body.message.trim() || body.message.length > MAX_MESSAGE_LENGTH) {
-		throw new CodexError('Wiadomość wymaga od 1 do 4000 znaków.', 'INVALID_INPUT');
+		throw new CodexError(m.err_message_length(), 'INVALID_INPUT');
 	}
 	const project: Project = parseProject(source, body.project);
 	const roomCode = body.selectedRoomCode;
 	if (typeof roomCode !== 'string' || !source.rooms.some((room) => room.sourceCode === roomCode)) {
-		throw new CodexError('Wybierz istniejące pomieszczenie.', 'INVALID_INPUT');
+		throw new CodexError(m.err_select_room(), 'INVALID_INPUT');
 	}
-	if (body.selectedObjectId != null && (typeof body.selectedObjectId !== 'string' || ![...project.objects, ...source.objects].some((object) => object.id === body.selectedObjectId))) {
-		throw new CodexError('Zaznaczony obiekt nie istnieje.', 'INVALID_INPUT');
+	if (body.selectedObjectId != null && (typeof body.selectedObjectId !== 'string' || ![...project.objects, ...project.lights, ...source.objects].some((object) => object.id === body.selectedObjectId))) {
+		throw new CodexError(m.err_selected_object_missing(), 'INVALID_INPUT');
 	}
 	if (body.model != null && typeof body.model !== 'string') {
-		throw new CodexError('Nieprawidłowy model.', 'INVALID_INPUT');
+		throw new CodexError(m.err_invalid_model(), 'INVALID_INPUT');
 	}
 	chatRunning = true;
 	let session: Awaited<ReturnType<typeof connect>> | undefined;
@@ -157,11 +161,11 @@ export async function runDesignTurn(source: Scene, input: unknown, signal?: Abor
 		session = await connect();
 		const { account, models } = await accountAndModels(session.rpc);
 		if (account?.type !== 'chatgpt') {
-			throw new CodexError(LOGIN_INSTRUCTION, 'LOGIN_REQUIRED');
+			throw new CodexError(m.err_login_instruction(), 'LOGIN_REQUIRED');
 		}
 		const model = body.model ? models.find((entry) => entry.model === body.model || entry.id === body.model) : models.find((entry) => entry.isDefault) ?? models[0];
 		if (!model) {
-			throw new CodexError('Wybrany model nie występuje w katalogu lokalnego Codex. Odśwież połączenie.', 'MODEL_UNAVAILABLE');
+			throw new CodexError(m.err_model_unavailable(), 'MODEL_UNAVAILABLE');
 		}
 		const tools = new SceneTools(source, project, roomCode, body.selectedObjectId as string | undefined);
 		// Empty maps merge with user config. Restart with explicit per-server CLI overrides.
@@ -172,14 +176,14 @@ export async function runDesignTurn(source: Scene, input: unknown, signal?: Abor
 			session = await connect(Object.keys(inheritedMcp!));
 			const effective = session.config.mcp_servers as Record<string, Record<string, unknown>> | undefined;
 			if (Object.values(effective ?? {}).some((server) => server.enabled !== false)) {
-				throw new CodexError('Nie udało się wyłączyć odziedziczonych narzędzi MCP. Tura nie została uruchomiona.', 'UNSAFE_CONFIG');
+				throw new CodexError(m.err_disable_mcp(), 'UNSAFE_CONFIG');
 			}
 		}
 		const { rpc } = session;
 		const thread = await rpc.request<{ thread: { id: string } }>('thread/start', {
 			model: model.model, modelProvider: 'openai', allowProviderModelFallback: false,
 			cwd: session.directory, runtimeWorkspaceRoots: [session.directory], approvalPolicy: 'never', sandbox: 'read-only', ephemeral: true,
-			baseInstructions: DESIGN_INSTRUCTIONS, developerInstructions: 'Używaj wyłącznie pięciu dynamicznych narzędzi sceny. Nigdy nie wykonuj poleceń ani operacji plikowych.',
+			baseInstructions: `${DESIGN_INSTRUCTIONS}\nRespond briefly in ${RESPONSE_LANGUAGES[getLocale()]}. This language preference overrides the language used in earlier conversation.`, developerInstructions: 'Używaj wyłącznie pięciu dynamicznych narzędzi sceny. Nigdy nie wykonuj poleceń ani operacji plikowych.',
 			environments: [], selectedCapabilityRoots: [], dynamicTools: SCENE_TOOLS
 		});
 		rpc.onRequest(async (request) => {
@@ -191,7 +195,7 @@ export async function runDesignTurn(source: Scene, input: unknown, signal?: Abor
 				const output = tools.call(String(request.params.tool), request.params.arguments);
 				return { contentItems: [{ type: 'inputText', text: JSON.stringify(output) }], success: true };
 			} catch (reason) {
-				return { contentItems: [{ type: 'inputText', text: reason instanceof Error ? reason.message : 'Invalid scene tool call.' }], success: false };
+				return { contentItems: [{ type: 'inputText', text: reason instanceof Error ? reason.message : m.err_scene_tool_call() }], success: false };
 			}
 		});
 		rpc.onMessage((message) => {
@@ -242,14 +246,14 @@ function waitForTurn(rpc: CodexRpc, threadId: string, signal?: AbortSignal): Pro
 			if (reason) {
 				rejectTurn(reason);
 			} else {
-				resolveTurn(text || 'Tura zakończona.');
+				resolveTurn(text || m.err_turn_complete());
 			}
 		};
-		const abort = () => finish(new CodexError('Wiadomość anulowana. Projekt pozostaje bez zmian.', 'CANCELLED'));
-		const timer = setTimeout(() => finish(new CodexError('Codex przekroczył czas odpowiedzi. Projekt pozostaje bez zmian.', 'TIMEOUT')), TURN_TIMEOUT_MS);
+		const abort = () => finish(new CodexError(m.err_turn_cancelled(), 'CANCELLED'));
+		const timer = setTimeout(() => finish(new CodexError(m.err_turn_timeout(), 'TIMEOUT')), TURN_TIMEOUT_MS);
 		const unsubscribe = rpc.onMessage((message: RpcMessage) => {
 			if (message.method === 'bridge/closed') {
-				finish(new CodexError('Połączenie z Codex zostało przerwane. Projekt pozostaje bez zmian.'));
+				finish(new CodexError(m.err_turn_disconnected()));
 				return;
 			}
 			if (message.params?.threadId !== threadId) {
@@ -265,7 +269,7 @@ function waitForTurn(rpc: CodexRpc, threadId: string, signal?: AbortSignal): Pro
 				const turn = message.params.turn as { status: string; error?: { message?: string } };
 				if (turn.status !== 'completed') {
 					const limit = /limit|quota|usage/i.test(turn.error?.message ?? '');
-					finish(new CodexError(limit ? 'Osiągnięto limit Codex na koncie ChatGPT. Poczekaj na odnowienie limitu. Projekt pozostaje bez zmian.' : 'Codex nie zakończył wiadomości. Sprawdź połączenie, logowanie i limity konta. Projekt pozostaje bez zmian.', limit ? 'RATE_LIMIT' : 'TURN_FAILED'));
+					finish(new CodexError(limit ? m.err_turn_limit() : m.err_turn_failed(), limit ? 'RATE_LIMIT' : 'TURN_FAILED'));
 				} else {
 					finish();
 				}

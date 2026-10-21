@@ -1,17 +1,19 @@
 import {
-  DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter,
+  DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, MathUtils,
   MeshStandardMaterial, NoColorSpace, RepeatWrapping, SRGBColorSpace
 } from 'three';
-import { defaultSurfaceMaterial, type MaterialFinish, type SurfaceMaterial } from '#lib/materials.js';
+import { defaultDesignMaterial, defaultSurfaceMaterial, type MaterialFinish, type SurfaceMaterial } from '#lib/materials.js';
 import type { Scene, SceneObject } from '#lib/model-types.js';
+import type { DesignObject } from '#lib/project.js';
 
 const TEXTURE_SIZE = 256;
 const TEXTURE_CHANNELS = 4;
+// Three's bump shader uses screen-space height differences, not displacement in metres.
 const BUMP_DEPTH: Record<Exclude<MaterialFinish, 'paint'>, number> = {
-  stone: 0.025,
-  brick: 0.012,
-  wood: 0.004,
-  concrete: 0.003
+  stone: 3,
+  brick: 2.5,
+  wood: 0.15,
+  concrete: 2
 };
 
 interface SurfaceTextures {
@@ -26,8 +28,25 @@ function noise(x: number, y: number, seed = 0): number {
   return ((value ^ value >>> 16) >>> 0) / 4294967295;
 }
 
+/** Periodic, interpolated noise survives filtering and joins without a hard tile seam. */
+function smoothNoise(u: number, v: number, frequency: number, seed: number): number {
+  const x = u * frequency;
+  const y = v * frequency;
+  const column = Math.floor(x);
+  const row = Math.floor(y);
+  const tx = MathUtils.smoothstep(x - column, 0, 1);
+  const ty = MathUtils.smoothstep(y - row, 0, 1);
+  const left = column % frequency;
+  const right = (column + 1) % frequency;
+  const bottom = row % frequency;
+  const top = (row + 1) % frequency;
+  const a = noise(left, bottom, seed) * (1 - tx) + noise(right, bottom, seed) * tx;
+  const b = noise(left, top, seed) * (1 - tx) + noise(right, top, seed) * tx;
+  return a * (1 - ty) + b * ty;
+}
+
 /** Color and bump describe a surface only; no displacement or geometry is generated. */
-function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number): SurfaceTextures {
+function createTextures(finish: Exclude<MaterialFinish, 'paint'>): SurfaceTextures {
   const colorData = new Uint8Array(TEXTURE_SIZE * TEXTURE_SIZE * TEXTURE_CHANNELS);
   const bumpData = new Uint8Array(colorData.length);
   for (let y = 0; y < TEXTURE_SIZE; y += 1) {
@@ -37,6 +56,7 @@ function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number)
       const grain = noise(x, y);
       let color: number;
       let height: number;
+      let roughness: number;
 
       if (finish === 'stone' || finish === 'brick') {
         const rows = finish === 'stone' ? 3 : 6;
@@ -51,13 +71,17 @@ function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number)
           Math.min(rowPosition % 1, 1 - rowPosition % 1) / rows,
           Math.min(columnPosition % 1, 1 - columnPosition % 1) / columns
         );
-        const jointWidth = finish === 'stone' ? 0.012 : 0.008;
-        const bevel = Math.min(1, Math.max(0, (edge - jointWidth) / jointWidth));
+        const jointWidth = finish === 'stone' ? 0.006 : 0.004;
+        const bevelWidth = finish === 'stone' ? 0.045 : 0.026;
+        const weathering = smoothNoise(u, v, 24, 31);
+        const bevel = MathUtils.smoothstep(edge + (weathering - 0.5) * 0.008, jointWidth, jointWidth + bevelWidth);
         const block = noise(column, row, finish === 'stone' ? 79 : 113);
-        const weathering = Math.sin(u * Math.PI * 8 + Math.sin(v * Math.PI * 6)) * 6;
-        const blockColor = 177 + block * 58 + (grain - 0.5) * 25 + weathering;
-        color = (80 + grain * 16) * (1 - bevel) + blockColor * bevel;
-        height = 35 * (1 - bevel) + (178 + block * 30 + grain * 22) * bevel;
+        const face = (1 - (2 * (columnPosition % 1) - 1) ** 2) * (1 - (2 * (rowPosition % 1) - 1) ** 2);
+        const blockColor = 186 + block * 42 + (weathering - 0.5) * 25 + (grain - 0.5) * 5;
+        // Dark crevices sell occlusion; broad rounded faces also react to moving lights.
+        color = (90 + grain * 8) * (1 - bevel) + blockColor * bevel;
+        height = 20 * (1 - bevel) + (178 + block * 18 + face * 35 + (weathering - 0.5) * 16) * bevel;
+        roughness = 248 - bevel * (25 + block * 15) + (weathering - 0.5) * 12;
       } else if (finish === 'wood') {
         const planks = 4;
         const plankPosition = u * planks;
@@ -68,17 +92,37 @@ function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number)
         const joint = seam < 0.016 || end < 0.008;
         color = joint ? 86 : 177 + noise(plank, 0, 67) * 35 + grainWave * 15 + (grain - 0.5) * 12;
         height = joint ? 55 : 180 + grainWave * 16 + grain * 16;
+        roughness = joint ? 245 : 190 + grainWave * 16 + grain * 24;
       } else {
-        const cloud = Math.sin(u * Math.PI * 6 + Math.cos(v * Math.PI * 4)) * 8;
-        const pore = grain < 0.035;
-        color = pore ? 137 + grain * 600 : 215 + cloud + (grain - 0.5) * 28;
-        height = pore ? 95 : 175 + cloud + grain * 35;
+        const cloud = smoothNoise(u, v, 8, 53);
+        const aggregate = smoothNoise(u, v, 48, 89);
+        let pore = 0;
+        // Rounded cavities span several texels instead of disappearing as one-pixel speckle.
+        for (const frequency of [18, 42]) {
+          const cellX = Math.floor(u * frequency);
+          const cellY = Math.floor(v * frequency);
+          if (noise(cellX, cellY, 137) > 0.58) {
+            continue;
+          }
+          const centerX = 0.3 + noise(cellX, cellY, 151) * 0.4;
+          const centerY = 0.3 + noise(cellX, cellY, 163) * 0.4;
+          const radius = 0.14 + noise(cellX, cellY, 179) * 0.14;
+          const distance = Math.hypot(
+            (u * frequency - cellX - centerX) / radius,
+            (v * frequency - cellY - centerY) / (radius * 0.8)
+          );
+          pore = Math.max(pore, 1 - MathUtils.smoothstep(distance, 0.2, 1));
+        }
+        color = 215 + (cloud - 0.5) * 22 + (aggregate - 0.5) * 15 - pore * 91 + (grain - 0.5) * 4;
+        height = 198 + (cloud - 0.5) * 16 + (aggregate - 0.5) * 15 - pore * 133;
+        roughness = 221 + aggregate * 12 + pore * 22;
       }
 
       const offset = (y * TEXTURE_SIZE + x) * TEXTURE_CHANNELS;
       for (let channel = 0; channel < 3; channel += 1) {
         colorData[offset + channel] = Math.max(0, Math.min(255, Math.round(color)));
-        bumpData[offset + channel] = Math.max(0, Math.min(255, Math.round(height)));
+        // Three reads bump from red and roughness from green: one shared detail map.
+        bumpData[offset + channel] = Math.max(0, Math.min(255, Math.round(channel === 1 ? roughness : height)));
       }
       colorData[offset + 3] = 255;
       bumpData[offset + 3] = 255;
@@ -92,8 +136,6 @@ function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number)
   for (const texture of [color, bump]) {
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
-    // Source UV coordinates are metres, so one tile spans `scale` metres.
-    texture.repeat.set(1 / scale, 1 / scale);
     texture.magFilter = LinearFilter;
     texture.minFilter = LinearMipmapLinearFilter;
     texture.generateMipmaps = true;
@@ -104,6 +146,7 @@ function createTextures(finish: Exclude<MaterialFinish, 'paint'>, scale: number)
 
 /** Own shared textures per viewport and preserve the original model's display on reset. */
 export class SceneMaterials {
+  private readonly sources = new Map<Exclude<MaterialFinish, 'paint'>, SurfaceTextures>();
   private readonly textures = new Map<string, SurfaceTextures>();
 
   constructor(private readonly source: Scene) {}
@@ -122,28 +165,53 @@ export class SceneMaterials {
 
   apply(material: MeshStandardMaterial, object: SceneObject, override?: SurfaceMaterial): void {
     const original = this.source.materials[object.materialId];
-    const hadTexture = material.map !== null;
+    this.applySurface(material, override ?? defaultSurfaceMaterial(this.source, object));
     material.metalness = override ? 0 : original.metallic ?? 0;
-    material.roughness = override?.roughness ?? original.roughness;
+  }
+
+  /** The caller owns the material; this service owns only its shared texture resources. */
+  createDesign(object: DesignObject, override?: SurfaceMaterial): MeshStandardMaterial {
+    const material = new MeshStandardMaterial();
+    material.name = 'design-surface';
+    this.applyDesign(material, object, override);
+    return material;
+  }
+
+  applyDesign(material: MeshStandardMaterial, object: DesignObject, override?: SurfaceMaterial): void {
+    this.applySurface(material, override ?? defaultDesignMaterial(object));
+    material.metalness = 0;
+  }
+
+  private applySurface(material: MeshStandardMaterial, surface: SurfaceMaterial): void {
+    const hadTexture = material.map !== null;
+    material.color.set(surface.color);
+    material.roughness = surface.roughness;
     material.map = null;
     material.bumpMap = null;
+    material.roughnessMap = null;
     material.bumpScale = 0;
 
-    if (!override) {
-      material.color.set(defaultSurfaceMaterial(this.source, object).color);
-    } else {
-      material.color.set(override.color);
-      if (override.finish !== 'paint') {
-        const key = `${override.finish}:${override.textureScale}`;
-        let textures = this.textures.get(key);
-        if (!textures) {
-          textures = createTextures(override.finish, override.textureScale);
-          this.textures.set(key, textures);
+    if (surface.finish !== 'paint') {
+      const key = `${surface.finish}:${surface.textureScale}`;
+      let textures = this.textures.get(key);
+      if (!textures) {
+        let source = this.sources.get(surface.finish);
+        if (!source) {
+          source = createTextures(surface.finish);
+          this.sources.set(surface.finish, source);
         }
-        material.map = textures.color;
-        material.bumpMap = textures.bump;
-        material.bumpScale = BUMP_DEPTH[override.finish];
+        // Different metre repeats share Texture.source and therefore the same GPU images.
+        textures = { color: source.color.clone(), bump: source.bump.clone() };
+        for (const texture of [textures.color, textures.bump]) {
+          texture.repeat.set(1 / surface.textureScale, 1 / surface.textureScale);
+          texture.needsUpdate = true;
+        }
+        this.textures.set(key, textures);
       }
+      material.map = textures.color;
+      material.bumpMap = textures.bump;
+      material.roughnessMap = textures.bump;
+      material.bumpScale = BUMP_DEPTH[surface.finish] * surface.bumpStrength;
     }
 
     // Shader defines change only when maps are attached or removed.
@@ -162,6 +230,15 @@ export class SceneMaterials {
       textures.bump.dispose();
       this.textures.delete(key);
     }
+    const activeFinishes = new Set(Object.values(overrides).map((material) => material.finish));
+    for (const [finish, textures] of this.sources) {
+      if (activeFinishes.has(finish)) {
+        continue;
+      }
+      textures.color.dispose();
+      textures.bump.dispose();
+      this.sources.delete(finish);
+    }
   }
 
   dispose(): void {
@@ -170,5 +247,10 @@ export class SceneMaterials {
       textures.bump.dispose();
     }
     this.textures.clear();
+    for (const textures of this.sources.values()) {
+      textures.color.dispose();
+      textures.bump.dispose();
+    }
+    this.sources.clear();
   }
 }

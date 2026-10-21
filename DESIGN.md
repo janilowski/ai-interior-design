@@ -69,6 +69,10 @@ The desktop workspace fills the viewport: header above navigator, flexible 3D ce
 
 Below 1000px the navigator opens over the scene. Below 700px the scene occupies 66dvh and the inspector follows beneath it, with a visibility toggle. Header actions retain accessible names when their text is hidden. Use the shared spacing scale; keep related controls close and separate panel groups.
 
+Keep the native language selector in the header, using language autonyms and an accessible localized label. Let translated labels wrap; do not shrink type to fit. On narrow screens hide the project heading, not the language selector or essential actions.
+
+Both side panels can be hidden independently at every size; the same canvas expands without resetting the camera. Focus mode temporarily hides the header, panels and arrangement bars. Retain camera controls and a visible, keyboard-focused return action; V toggles the mode and Escape returns after leaving walking. Persist panel and quality preferences separately from the project, not focus mode.
+
 ## Elevation & Depth
 
 Panels use tonal separation and fine dividers. The shared soft, offset shadow lifts the camera toolbar, narrow navigator and error notice. Model lighting conveys the scene's depth. Control transitions are brief; the working dot signals activity. Reduced motion disables animation and transitions.
@@ -84,6 +88,10 @@ Buttons use outlined white or quiet transparent surfaces; hover uses surface-hov
 Property fields use soft surfaces, fine borders and visible units. The chat composer changes its border on focus. Navigation combines understated tabs, a green active underline, and pale green selected rows. Phosphor icons come through `unplugin-icons`; align them with labels and name every icon-only action.
 
 Architectural surface controls reuse these fields for finish, color, roughness and pattern size. State explicitly that geometry is protected while appearance is editable. Show pattern size only for textured finishes; keep material reset and applying to the current room's walls beside these controls.
+
+Textured finishes also expose optical bump strength. Furniture material controls use the same editor inside a native disclosure, below transforms and primary object actions. Keep rendering quality in a compact native disclosure over the scene. Balanced lighting adds cached shadows and a local reflection environment; economy reduces rendering cost without changing project materials.
+
+Add lights through a compact native selector in the arrangement toolbar; allow it to wrap on phones. Reuse property fields for emitter position, target, luminous flux, beam angle and color, with a native enabled checkbox. Keep daylight in view settings but store it with the project. Explain the two-shadow budget and unshadowed wall leakage beside the light controls. Material help distinguishes optical relief from protected geometry.
 
 ## Do's and Don'ts
 

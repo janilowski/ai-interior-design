@@ -14,7 +14,11 @@
     "i18n:compile": "paraglide-js compile --project ./project.inlang",
     "check": "bun run i18n:compile && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun run i18n:compile && bun test src",
-    "test:browser": "bun scripts/browser-smoke.ts"
+    "test:browser": "bun scripts/browser-smoke.ts",
+    "test:i18n": "bun scripts/i18n-smoke.ts",
+    "test:lights": "bun scripts/lights-smoke.ts",
+    "test:surfaces": "bun scripts/surface-comparison.ts",
+    "benchmark:render": "bun scripts/render-benchmark.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

@@ -1,8 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Canvas } from '@threlte/core';
+  import { AgXToneMapping, PCFShadowMap } from 'three';
   import type { Scene } from '#lib/model-types.js';
   import type { Project } from '#lib/project.js';
+  import type { RenderQuality } from '#lib/scene/lighting.js';
+  import { m } from '#lib/paraglide/messages.js';
   import SceneView from './Scene.svelte';
 
   interface Props {
@@ -13,6 +16,7 @@
     onselect: (id: string) => void;
     onroom?: (code: string) => void;
     showCeilings: boolean;
+    renderQuality?: RenderQuality;
     command: { type: 'top' | 'home' | 'room' | 'walk' | 'orbit' | 'focus'; serial: number };
     onerror?: (message: string) => void;
     onmodechange?: (walking: boolean) => void;
@@ -25,7 +29,7 @@
   onMount(() => { mounted = true; });
 
   function reportFailure(error: unknown): void {
-    failure = `Nie udało się uruchomić widoku 3D. ${error instanceof Error ? error.message : String(error)}`;
+    failure = m.cmp_viewport_start_failed({ reason: error instanceof Error ? error.message : String(error) });
     props.onerror?.(failure);
   }
 </script>
@@ -33,18 +37,18 @@
 <div class="viewport">
   {#if mounted}
     <svelte:boundary onerror={reportFailure}>
-      <Canvas renderMode="on-demand" dpr={[1, 1.5]} shadows={false}>
+      <Canvas renderMode="on-demand" dpr={props.renderQuality === 'economy' ? 1 : [1, 1.5]} shadows={props.renderQuality === 'economy' ? false : PCFShadowMap} toneMapping={AgXToneMapping}>
         <SceneView {...props} />
       </Canvas>
       {#snippet failed()}
         <div class="viewport-message" role="alert">
-          <strong>Widok 3D jest niedostępny</strong>
-          <p>{failure || 'Włącz WebGL w przeglądarce i odśwież stronę. Edytor projektu pozostaje dostępny.'}</p>
+          <strong>{m.cmp_viewport_unavailable()}</strong>
+          <p>{failure || m.cmp_webgl_help()}</p>
         </div>
       {/snippet}
     </svelte:boundary>
   {:else}
-    <div class="viewport-message" role="status">Przygotowywanie modelu…</div>
+    <div class="viewport-message" role="status">{m.cmp_model_loading()}</div>
   {/if}
 </div>
 

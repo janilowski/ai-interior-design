@@ -26,5 +26,9 @@ MIA02_13_00S-3D-model/space-model contains scene.json, JSON Schema, 669 objects,
 ## Product Principles
 The 3D space leads. Hand and agent share atomic typed edits. Every edit is reversible. Local persistence is explicit. Integration errors leave the manual editor usable.
 
+Improve surface depth through lighting and optical bump, never by distorting protected architecture. Share local texture data and cache static shadows. Keep an economy profile and on-demand rendering. Independently hide panels or temporarily focus the same canvas; store these device preferences outside the portable project.
+
+Editable ceiling, spot and point lights share atomic edits, history and persistence with furnishings. Store daylight with the project. Bound forward lighting to eight fixtures and two cached local spotlight shadows; unshadowed lights may pass through walls. Surface relief is optical, not displacement, collision geometry or a photometric simulation.
+
 ## Accessibility & Inclusion
-Polish controls, keyboard shortcuts, readable type and accessible labels. No decorative eyebrows or unnecessary numbering.
+Polish, English and Italian controls, keyboard shortcuts, readable type and accessible labels. Language changes preserve project data, not session history. User names and CAD identifiers remain unchanged. No decorative eyebrows or unnecessary numbering.

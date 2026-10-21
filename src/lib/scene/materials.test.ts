@@ -3,12 +3,13 @@ import { Color, DataTexture, Mesh, NoColorSpace, RepeatWrapping, SRGBColorSpace,
 import sourceData from '../../../MIA02_13_00S-3D-model/space-model/scene.json';
 import type { SurfaceMaterial } from '../materials.js';
 import type { Scene } from '../model-types.js';
-import { sourceGeometry } from './geometry.js';
+import { designGroup, disposeGroup, sourceGeometry } from './geometry.js';
+import { createProject } from '../project.js';
 import { SceneMaterials } from './materials.js';
 
 const source = sourceData as unknown as Scene;
 const wall = source.objects.find((object) => object.category === 'walls')!;
-const stone: SurfaceMaterial = { finish: 'stone', color: '#a59d89', roughness: 0.92, textureScale: 1.5 };
+const stone: SurfaceMaterial = { finish: 'stone', color: '#a59d89', roughness: 0.92, textureScale: 1.5, bumpStrength: 1 };
 
 describe('architectural surface rendering', () => {
   test('applies and removes textured finishes without modifying source geometry or transforms', () => {
@@ -149,5 +150,169 @@ describe('architectural surface rendering', () => {
       }
     }
     geometry.dispose();
+  });
+
+  test('shares image sources across many scales and packs roughness with bump detail', () => {
+    const surfaces = new SceneMaterials(source);
+    const materials = Array.from({ length: 200 }, (_, index) => {
+      const material = surfaces.create(wall);
+      surfaces.apply(material, wall, { ...stone, textureScale: 0.1 + index * 0.02 });
+      return material;
+    });
+    expect(new Set(materials.map((material) => material.map!.source)).size).toBe(1);
+    expect(new Set(materials.map((material) => material.bumpMap!.source)).size).toBe(1);
+    for (const material of materials) {
+      expect(material.roughnessMap).toBe(material.bumpMap);
+    }
+    const detail = materials[0]!.bumpMap as DataTexture;
+    const pixels = detail.image.data as Uint8Array;
+    expect(Array.from({ length: pixels.length / 4 }, (_, index) => pixels[index * 4] !== pixels[index * 4 + 1]).some(Boolean)).toBe(true);
+    surfaces.releaseUnused({});
+    surfaces.dispose();
+    for (const material of materials) {
+      material.dispose();
+    }
+  });
+
+  test('uses broad masonry bevels and coherent concrete pores instead of isolated pixel noise', () => {
+    const surfaces = new SceneMaterials(source);
+    const material = surfaces.create(wall);
+
+    for (const finish of ['stone', 'brick', 'concrete'] as const) {
+      surfaces.apply(material, wall, { ...stone, finish });
+      const detail = material.bumpMap as DataTexture;
+      const pixels = detail.image.data as Uint8Array;
+      expect(detail.image.width).toBe(256);
+      expect(detail.image.height).toBe(256);
+      const colorPixels = (material.map as DataTexture).image.data as Uint8Array;
+      expect(pixels.byteLength + colorPixels.byteLength).toBe(524288);
+      expect(material.bumpScale).toBeGreaterThanOrEqual(1);
+
+      let bevelPixels = 0;
+      let porePixels = 0;
+      for (let y = 1; y < 255; y += 1) {
+        for (let x = 1; x < 255; x += 1) {
+          const height = pixels[(y * 256 + x) * 4]!;
+          if (height >= 70 && height <= 150) {
+            bevelPixels += 1;
+          }
+          if (finish !== 'concrete' || height >= 145) {
+            continue;
+          }
+
+          let neighbors = 0;
+          for (let dy = -1; dy <= 1; dy += 1) {
+            for (let dx = -1; dx <= 1; dx += 1) {
+              if (pixels[((y + dy) * 256 + x + dx) * 4]! < 145) {
+                neighbors += 1;
+              }
+            }
+          }
+          if (neighbors === 9) {
+            porePixels += 1;
+          }
+        }
+      }
+
+      if (finish === 'concrete') {
+        expect(porePixels).toBeGreaterThan(100);
+      } else {
+        expect(bevelPixels / 65536).toBeGreaterThan(0.12);
+      }
+    }
+
+    material.dispose();
+    surfaces.dispose();
+  });
+
+  test('changes bump intensity without changing textures, geometry or shader variants', () => {
+    const surfaces = new SceneMaterials(source);
+    const material = surfaces.create(wall);
+    surfaces.apply(material, wall, stone);
+    const map = material.bumpMap;
+    const depth = material.bumpScale;
+    const version = material.version;
+    surfaces.apply(material, wall, { ...stone, bumpStrength: 2 });
+    expect(material.bumpMap).toBe(map);
+    expect(material.bumpScale).toBeCloseTo(depth * 2);
+    expect(material.version).toBe(version);
+    surfaces.apply(material, wall, { ...stone, bumpStrength: 0 });
+    expect(material.bumpScale).toBe(0);
+    surfaces.apply(material, wall);
+    expect(material.roughnessMap).toBeNull();
+    material.dispose();
+    surfaces.dispose();
+  });
+
+  test('textures furniture opaque parts but never its glass or metal structure', () => {
+    const surfaces = new SceneMaterials(source);
+    const object = createProject(source).objects[0]!;
+    const material = surfaces.createDesign(object, stone);
+    const group = designGroup(object, material);
+    let glass = 0;
+    let opaque = 0;
+    group.traverse((child) => {
+      if (!(child instanceof Mesh)) {
+        return;
+      }
+      if (child.material === material) {
+        opaque += 1;
+        expect(child.material.map).not.toBeNull();
+        expect(child.material.bumpMap).not.toBeNull();
+        return;
+      }
+      expect(child.material.map).toBeNull();
+      expect(child.material.bumpMap).toBeNull();
+      if (child.material.transparent) {
+        glass += 1;
+        expect(child.castShadow).toBe(false);
+      }
+    });
+    expect(opaque).toBeGreaterThan(0);
+    expect(glass).toBe(1);
+    let materialDisposals = 0;
+    let textureDisposals = 0;
+    material.addEventListener('dispose', () => { materialDisposals += 1; });
+    material.map!.addEventListener('dispose', () => { textureDisposals += 1; });
+    const children = [...group.children];
+    surfaces.applyDesign(material, object, { ...stone, finish: 'wood', bumpStrength: 0.5 });
+    expect(group.children).toEqual(children);
+    surfaces.applyDesign(material, object);
+    expect(material.map).toBeNull();
+    expect(material.color.getHexString()).toBe(object.color.slice(1));
+    disposeGroup(group);
+    expect(materialDisposals).toBe(1);
+    expect(textureDisposals).toBe(0);
+    surfaces.dispose();
+    expect(textureDisposals).toBe(1);
+  });
+
+  test('uses metre UVs on every opaque furniture face after resizing', () => {
+    const object = createProject(source).objects[0]!;
+    for (const kind of ['showcase', 'pedestal', 'panel', 'bench'] as const) {
+      const group = designGroup({ ...object, kind, dimensions: [2.7, 1.8, 0.6] });
+      let faces = 0;
+      group.traverse((child) => {
+        if (!(child instanceof Mesh) || child.material.name !== 'design-surface') {
+          return;
+        }
+        const positions = child.geometry.getAttribute('position');
+        const uv = child.geometry.getAttribute('uv');
+        const a = new Vector3();
+        const b = new Vector3();
+        for (const face of child.geometry.groups) {
+          faces += 1;
+          const first = face.materialIndex! * 4;
+          for (const next of [first + 1, first + 2]) {
+            a.fromBufferAttribute(positions, first);
+            b.fromBufferAttribute(positions, next);
+            const uvLength = Math.hypot(uv.getX(first) - uv.getX(next), uv.getY(first) - uv.getY(next));
+            expect(uvLength).toBeCloseTo(a.distanceTo(b), 5);
+          }
+        }
+      });
+      expect(faces).toBeGreaterThan(0);
+      disposeGroup(group);
+    }
   });
 });

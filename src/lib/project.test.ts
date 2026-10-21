@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import type { Scene, SceneObject } from './model-types';
 import { defaultSurfaceMaterial, MATERIAL_FINISHES, type SurfaceMaterial } from './materials';
+import { LIGHT_KINDS, MAX_LIGHTS } from './lights';
 import {
 	applyOperations,
 	createObject,
+	createLight,
 	createProject,
 	loadProject,
 	MAX_OBJECTS,
@@ -164,13 +166,13 @@ describe('project operations', () => {
 		const project = createProject(source);
 		const wall = source.objects.find((object) => object.category === 'walls')!;
 		const before = JSON.stringify(source);
-		const material = { finish: 'stone', color: '#AAA090', roughness: 0.9, textureScale: 1.2 };
+		const material = { finish: 'stone', color: '#AAA090', roughness: 0.9, textureScale: 1.2, bumpStrength: 1 };
 		const next = applyOperations(source, project, {
 			expectedRevision: project.revision,
 			operations: [{ type: 'setSurfaceMaterial', ids: [wall.id], material }]
 		});
 		expect(next).toMatchObject({
-			version: 2,
+			version: 3,
 			revision: 1,
 			materialOverrides: { [wall.id]: { ...material, color: '#aaa090' } }
 		});
@@ -204,7 +206,7 @@ describe('project operations', () => {
 	test('validates source compatibility, room codes, identifiers and provenance during import', () => {
 		const project = createProject(source);
 		for (const invalid of [
-			{ ...project, version: 3 },
+			{ ...project, version: 4 },
 			{ ...project, sourceId: 'another-building' },
 			{ ...project, sourceRevision: source.revision + 1 },
 			{ ...project, revision: 0.5 },
@@ -261,7 +263,7 @@ describe('project operations', () => {
 });
 
 describe('source appearance', () => {
-	const material: SurfaceMaterial = { finish: 'stone', color: '#aaa090', roughness: 0.9, textureScale: 1.2 };
+	const material: SurfaceMaterial = { finish: 'stone', color: '#aaa090', roughness: 0.9, textureScale: 1.2, bumpStrength: 1 };
 	const wall = source.objects.find((object) => object.category === 'walls')!;
 	const floor = source.objects.find((object) => object.category === 'floors')!;
 
@@ -285,7 +287,7 @@ describe('source appearance', () => {
 		const original = source.materials[wall.materialId]!;
 		// Source channels are linear; the existing wall display includes a light tint.
 		expect(defaultSurfaceMaterial(source, wall)).toEqual({
-			finish: 'paint', color: '#f0f1ed', roughness: original.roughness, textureScale: 1
+			finish: 'paint', color: '#f0f1ed', roughness: original.roughness, textureScale: 1, bumpStrength: 1
 		});
 	});
 
@@ -341,7 +343,6 @@ describe('source appearance', () => {
 		for (const operation of [
 			{ type: 'setSurfaceMaterial', ids: [], material },
 			{ type: 'setSurfaceMaterial', ids: [wall.id, wall.id], material },
-			{ type: 'setSurfaceMaterial', ids: [project.objects[0]!.id], material },
 			{ type: 'setSurfaceMaterial', ids: ['missing-source'], material },
 			{ type: 'setSurfaceMaterial', ids: [12], material },
 			{ type: 'setSurfaceMaterial', ids: [wall.id], material, position: [0, 0, 0] },
@@ -367,7 +368,6 @@ describe('source appearance', () => {
 		for (const overrides of [
 			[], null, 'stone',
 			{ 'missing-source': material },
-			{ [project.objects[0]!.id]: material },
 			{ [wall.id]: null },
 			{ [wall.id]: { ...material, geometry: wall.geometry } },
 			{ [wall.id]: { ...material, source: wall.source } },
@@ -414,6 +414,161 @@ describe('source appearance', () => {
 		expect(saveProject(storage, changed)).toEqual({ ok: true });
 		expect(loadProject(source, storage)).toEqual({ project: changed, restored: true, error: null });
 		expect(parseProject(source, JSON.parse(serializeProject(changed)))).toEqual(changed);
+	});
+});
+
+describe('editable lighting', () => {
+	test('migrates exact v2 saves while retaining furniture, surfaces and revision', () => {
+		const project = createProject(source);
+		const wall = source.objects.find((object) => object.category === 'walls')!;
+		const material: SurfaceMaterial = { finish: 'stone', color: '#aabbcc', roughness: 0.9, textureScale: 1.2, bumpStrength: 1 };
+		const legacy = {
+			version: 2, sourceId: project.sourceId, sourceRevision: project.sourceRevision,
+			revision: 28, objects: project.objects, materialOverrides: { [wall.id]: material }
+		};
+		const loaded = parseProject(source, legacy);
+		expect(loaded).toEqual({ ...project, revision: 28, materialOverrides: legacy.materialOverrides });
+		expect(loaded.version).toBe(3);
+		expect(loaded.lights).toEqual([]);
+		expect(loaded.lighting).toEqual({ daylight: 1 });
+		expect(() => parseProject(source, { ...legacy, lights: [] })).toThrow();
+		expect(() => parseProject(source, { ...legacy, lighting: { daylight: 0 } })).toThrow();
+	});
+
+	test('places all light kinds in the real room without invented source provenance', () => {
+		for (const kind of LIGHT_KINDS) {
+			const light = createLight(source, '011', kind);
+			expect(light.id).toStartWith('light-');
+			expect(light.kind).toBe(kind);
+			expect(light.roomCode).toBe('011');
+			expect(light.origin).toBe('user');
+			expect(pointInRoom(source, '011', light.position[0], light.position[2])).toBe(true);
+			expect(light.position[1]).toBeGreaterThan(0);
+			expect(light.position[1]).toBeLessThan(source.assumptions.ceilingUndersideM);
+			expect(light.target[1]).toBe(0);
+			expect(light).not.toHaveProperty('source');
+			expect(light).not.toHaveProperty('handles');
+		}
+		expect(() => createLight(source, 'room-011', 'ceiling')).toThrow();
+	});
+
+	test('adds, updates and removes lights through the shared project transaction', () => {
+		const project = createProject(source);
+		const light = createLight(source, '011', 'spot', 'ai');
+		const sourceBefore = JSON.stringify(source);
+		const changed = applyOperations(source, project, {
+			expectedRevision: 0,
+			operations: [
+				{ type: 'addLight', light },
+				{ type: 'updateLight', id: light.id, patch: { name: ' Gallery lamp ', color: '#AABBCC', power: 3400, range: 8, angle: 0.6, enabled: false } },
+				{ type: 'setLighting', daylight: 0.2 }
+			]
+		});
+		expect(changed.revision).toBe(1);
+		expect(changed.lights).toEqual([{ ...light, name: 'Gallery lamp', color: '#aabbcc', power: 3400, range: 8, angle: 0.6, enabled: false }]);
+		expect(changed.lighting).toEqual({ daylight: 0.2 });
+		expect(changed.objects).toEqual(project.objects);
+		expect(project.lights).toEqual([]);
+		expect(JSON.stringify(source)).toBe(sourceBefore);
+		const removed = applyOperations(source, changed, { expectedRevision: 1, operations: [{ type: 'removeLight', id: light.id }] });
+		expect(removed.lights).toEqual([]);
+		expect(removed.lighting).toEqual(changed.lighting);
+	});
+
+	test('rejects unsupported fields, forged identities and non-finite lighting parameters', () => {
+		const project = createProject(source);
+		const light = createLight(source, '011', 'spot');
+		for (const invalid of [
+			{ ...light, id: 'design-lamp' }, { ...light, roomCode: 'room-011' },
+			{ ...light, kind: 'sun' }, { ...light, origin: 'CAD' },
+			{ ...light, source: { handles: ['FAKE'] } }, { ...light, color: 'warm' },
+			{ ...light, power: NaN }, { ...light, power: -1 }, { ...light, power: 10001 },
+			{ ...light, range: 0 }, { ...light, range: 31 }, { ...light, angle: 0 },
+			{ ...light, angle: Math.PI }, { ...light, enabled: 1 },
+			{ ...light, position: [99, 1, 99] }, { ...light, position: [light.position[0], -1, light.position[2]] },
+			{ ...light, position: [light.position[0], source.assumptions.ceilingUndersideM + 1, light.position[2]] },
+			{ ...light, target: light.position }, { ...light, target: [0, -1, 0] }
+		]) {
+			expect(() => applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'addLight', light: invalid }] })).toThrow();
+		}
+		const added = applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'addLight', light }] });
+		for (const patch of [{}, { id: 'light-forged' }, { origin: 'ai' }, { source: {} }, { power: Infinity }, { target: [0, 101, 0] }]) {
+			expect(() => applyOperations(source, added, { expectedRevision: 1, operations: [{ type: 'updateLight', id: light.id, patch }] })).toThrow();
+		}
+		for (const daylight of [-0.1, 1.1, Infinity, '0.5']) {
+			expect(() => applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'setLighting', daylight }] })).toThrow();
+		}
+		expect(() => parseProject(source, { ...project, lighting: { daylight: 0.5, command: 'shell' } })).toThrow();
+	});
+
+	test('enforces the light cap and unique IDs on imports and atomic changes', () => {
+		const project = createProject(source);
+		const light = createLight(source, '011', 'point');
+		const lights = Array.from({ length: MAX_LIGHTS }, (_, index) => ({ ...light, id: `light-limit-${index}` }));
+		const full = parseProject(source, { ...project, lights });
+		expect(full.lights).toHaveLength(MAX_LIGHTS);
+		expect(() => parseProject(source, { ...project, lights: [light, light] })).toThrow();
+		expect(() => parseProject(source, { ...project, lights: [...lights, light] })).toThrow();
+		expect(() => applyOperations(source, full, { expectedRevision: 0, operations: [{ type: 'addLight', light }] })).toThrow();
+		expect(() => applyOperations(source, full, { expectedRevision: 0, operations: [{ type: 'addLight', light: lights[0] }] })).toThrow();
+	});
+
+	test('never allows a new light to shadow an immutable source identity', () => {
+		const light = createLight(source, '011', 'point');
+		const conflictingSource = { ...source, objects: [...source.objects, { ...source.objects[0]!, id: light.id }] };
+		const project = createProject(conflictingSource);
+		expect(() => applyOperations(conflictingSource, project, { expectedRevision: 0, operations: [{ type: 'addLight', light }] })).toThrow();
+	});
+
+	test('rolls back lights, daylight and furniture on any failure or stale revision', () => {
+		const project = createProject(source);
+		const history = new ProjectHistory(source, project);
+		const light = createLight(source, '011', 'ceiling');
+		const before = serializeProject(project);
+		for (const invalid of [
+			{ type: 'updateLight', id: 'light-missing', patch: { power: 500 } },
+			{ type: 'removeLight', id: 'light-missing' },
+			{ type: 'removeLight', id: source.objects[0]!.id },
+			{ type: 'setLighting', daylight: 2 },
+			{ type: 'moveObject', id: source.objects[0]!.id, position: [0, 0, 0] }
+		]) {
+			expect(() => history.apply({ expectedRevision: 0, operations: [
+				{ type: 'addLight', light }, { type: 'setLighting', daylight: 0 },
+				{ type: 'setMaterial', id: project.objects[0]!.id, color: '#123456' }, invalid
+			] })).toThrow();
+			expect(serializeProject(history.current)).toBe(before);
+			expect(history.canUndo).toBe(false);
+		}
+		history.apply({ expectedRevision: 0, operations: [{ type: 'addLight', light }] });
+		expect(() => history.apply({ expectedRevision: 0, operations: [{ type: 'removeLight', id: light.id }] })).toThrow();
+		expect(history.current.lights).toEqual([light]);
+	});
+
+	test('undoes, redoes, saves and reloads a whole lighting edit without mutable aliases', () => {
+		const project = createProject(source);
+		const history = new ProjectHistory(source, project);
+		const light = createLight(source, '011', 'spot');
+		const position: [number, number, number] = [...light.position];
+		const target: [number, number, number] = [...light.target];
+		const changed = history.apply({ expectedRevision: 0, operations: [
+			{ type: 'addLight', light: { ...light, position, target } },
+			{ type: 'setLighting', daylight: 0.3 }
+		] });
+		position[0] = 99;
+		target[0] = 99;
+		expect(changed.lights[0]).toEqual(light);
+		expect(Object.isFrozen(changed.lights)).toBe(true);
+		expect(Object.isFrozen(changed.lights[0])).toBe(true);
+		expect(Object.isFrozen(changed.lights[0]!.position)).toBe(true);
+		expect(Object.isFrozen(changed.lighting)).toBe(true);
+		expect(history.undo().lights).toEqual([]);
+		expect(history.current.lighting.daylight).toBe(1);
+		expect(history.redo().lights).toEqual(changed.lights);
+		expect(history.current.lighting.daylight).toBe(0.3);
+		let saved: string | null = null;
+		const storage = { getItem: () => saved, setItem: (_key: string, value: string) => { saved = value; } };
+		expect(saveProject(storage, history.current)).toEqual({ ok: true });
+		expect(loadProject(source, storage)).toEqual({ project: history.current, restored: true, error: null });
 	});
 });
 
@@ -496,5 +651,60 @@ describe('history and storage', () => {
 		expect(() => history.replace({ ...project, objects: [{ ...project.objects[0], color: 'red' } as DesignObject] })).toThrow();
 		expect(history.current).toBe(before);
 		expect(history.canRedo).toBe(true);
+	});
+});
+
+describe('surface detail and furniture materials', () => {
+	const material = { finish: 'wood', color: '#ad8761', roughness: 0.7, textureScale: 1.2, bumpStrength: 1.5 } as const;
+	const wall = source.objects.find((object) => object.category === 'walls')!;
+
+	test('edits source and furniture appearance in one reversible saved transaction', () => {
+		const project = createProject(source);
+		const furniture = project.objects[0]!;
+		const history = new ProjectHistory(source, project);
+		const changed = history.apply({ expectedRevision: 0, operations: [{ type: 'setSurfaceMaterial', ids: [wall.id, furniture.id], material }] });
+		expect(changed.materialOverrides).toEqual({ [wall.id]: material, [furniture.id]: material });
+		expect(changed.objects).toEqual(project.objects);
+		expect(changed.revision).toBe(1);
+		expect(parseProject(source, JSON.parse(serializeProject(changed)))).toEqual(changed);
+		expect(history.undo().materialOverrides).toEqual({});
+		expect(history.redo().materialOverrides).toEqual(changed.materialOverrides);
+	});
+
+	test('migrates old version 2 material detail without accepting unknown fields', () => {
+		const project = createProject(source);
+		const legacy = { version: 2, sourceId: project.sourceId, sourceRevision: project.sourceRevision, revision: 17, objects: project.objects };
+		const { bumpStrength: _oldMissing, ...oldMaterial } = material;
+		const restored = parseProject(source, { ...legacy, materialOverrides: { [wall.id]: oldMaterial } });
+		expect(restored.revision).toBe(17);
+		expect(restored.materialOverrides[wall.id]).toEqual({ ...oldMaterial, bumpStrength: 1 });
+		for (const invalid of [{ ...oldMaterial, displacement: 1 }, { ...material, bumpStrength: undefined }, { ...material, bumpStrength: -0.1 }, { ...material, bumpStrength: 2.1 }, { ...material, bumpStrength: NaN }]) {
+			expect(() => parseProject(source, { ...legacy, materialOverrides: { [wall.id]: invalid } })).toThrow();
+		}
+	});
+
+	test('supports add then texture, legacy color changes and deleting an override', () => {
+		const project = createProject(source);
+		const furniture = createObject(source, '011', 'bench');
+		const textured = applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'addObject', object: furniture }, { type: 'setSurfaceMaterial', ids: [furniture.id], material }, { type: 'setMaterial', id: furniture.id, color: '#ABCDEF' }] });
+		expect(textured.materialOverrides[furniture.id]).toEqual({ ...material, color: '#abcdef' });
+		expect(textured.objects.find((object) => object.id === furniture.id)?.color).toBe('#abcdef');
+		const removed = applyOperations(source, textured, { expectedRevision: 1, operations: [{ type: 'removeObject', id: furniture.id }] });
+		expect(removed.materialOverrides).toEqual({});
+		expect(removed.objects).toEqual(project.objects);
+	});
+
+	test('keeps material batches atomic across furniture deletion, unknown ids and invalid detail', () => {
+		const project = createProject(source);
+		const before = serializeProject(project);
+		const furniture = project.objects[0]!;
+		for (const operations of [
+			[{ type: 'setSurfaceMaterial', ids: [furniture.id], material }, { type: 'setSurfaceMaterial', ids: [wall.id, 'design-missing'], material }],
+			[{ type: 'removeObject', id: furniture.id }, { type: 'setSurfaceMaterial', ids: [furniture.id], material }],
+			[{ type: 'setSurfaceMaterial', ids: [wall.id], material }, { type: 'setSurfaceMaterial', ids: [furniture.id], material: { ...material, bumpStrength: Infinity } }]
+		]) {
+			expect(() => applyOperations(source, project, { expectedRevision: 0, operations })).toThrow();
+			expect(serializeProject(project)).toBe(before);
+		}
 	});
 });

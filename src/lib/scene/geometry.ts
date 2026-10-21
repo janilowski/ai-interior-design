@@ -47,11 +47,12 @@ export function sourceGeometry(object: SceneObject): ExtrudeGeometry {
   return geometry;
 }
 
-/** The furniture's origin remains on the floor when its dimensions change. */
-export function designGroup(object: DesignObject): Group {
+/** The group owns the supplied opaque surface material, but not its shared maps. */
+export function designGroup(object: DesignObject, surface?: MeshStandardMaterial): Group {
   const group = new Group();
   const [width, height, depth] = object.dimensions;
-  const surface = new MeshStandardMaterial({ color: object.color, roughness: 0.68 });
+  surface ??= new MeshStandardMaterial({ color: object.color, roughness: 0.68 });
+  surface.name = 'design-surface';
   const metal = new MeshStandardMaterial({ color: '#4e605d', roughness: 0.45, metalness: 0.4 });
 
   if (object.kind === 'showcase') {
@@ -123,8 +124,23 @@ export function designGroup(object: DesignObject): Group {
   group.traverse((child) => {
     child.userData.objectId = object.id;
     if (child instanceof Mesh) {
-      child.castShadow = true;
+      child.castShadow = !child.material.transparent;
       child.receiveShadow = true;
+      if (child.material === surface) {
+        const dimensions = child.geometry.parameters;
+        const uv = child.geometry.getAttribute('uv');
+        const sizes = [
+          [dimensions.depth, dimensions.height], [dimensions.depth, dimensions.height],
+          [dimensions.width, dimensions.depth], [dimensions.width, dimensions.depth],
+          [dimensions.width, dimensions.height], [dimensions.width, dimensions.height]
+        ];
+        // A 2 m seat repeats twice, rather than stretching the entire pattern once.
+        for (let face = 0; face < sizes.length; face += 1) {
+          for (let vertex = face * 4; vertex < (face + 1) * 4; vertex += 1) {
+            uv.setXY(vertex, uv.getX(vertex) * sizes[face]![0]!, uv.getY(vertex) * sizes[face]![1]!);
+          }
+        }
+      }
     }
   });
   return group;
