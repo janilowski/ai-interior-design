@@ -3,6 +3,18 @@ import type { ObjectCategory, SceneObject } from './model-types.js';
 import { OBJECT_NAMES, type DesignObject, type ObjectKind } from './project.js';
 import { m } from './paraglide/messages.js';
 import { LIGHT_NAMES, type DesignLight, type LightKind } from './lights.js';
+import type { VrStatus } from './scene/vr.js';
+
+export function vrStatusLabel(status: VrStatus): string {
+	switch (status) {
+		case 'checking': return m.vr_checking();
+		case 'insecure': return m.vr_insecure();
+		case 'unsupported': return m.vr_unsupported();
+		case 'ready': return m.vr_ready();
+		case 'entering': return m.vr_starting();
+		case 'active': return m.vr_help();
+	}
+}
 
 export function lightKindLabel(kind: LightKind): string {
 	switch (kind) {

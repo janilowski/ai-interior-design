@@ -25,13 +25,15 @@
   import SlidersHorizontal from '~icons/ph/sliders-horizontal';
   import PaintBrush from '~icons/ph/paint-brush';
   import Lightbulb from '~icons/ph/lightbulb';
+  import VirtualReality from '~icons/ph/virtual-reality';
   import Viewport from '#lib/components/Viewport.svelte';
   import SurfaceEditor from '#lib/components/SurfaceEditor.svelte';
   import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
   import LightEditor from '#lib/components/LightEditor.svelte';
   import { m } from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
-  import { categoryLabel, kindLabel, objectLabel, lightKindLabel, lightLabel } from '#lib/labels.js';
+  import { categoryLabel, kindLabel, objectLabel, lightKindLabel, lightLabel, vrStatusLabel } from '#lib/labels.js';
+  import type { VrActions, VrStatus } from '#lib/scene/vr.js';
   import { LIGHT_KINDS, MAX_LIGHTS, type LightKind } from '#lib/lights.js';
   import { defaultDesignMaterial, defaultSurfaceMaterial } from '#lib/materials.js';
   import { DEFAULT_VIEW_PREFERENCES, loadViewPreferences, saveViewPreferences, type ViewPreferences } from '#lib/view-preferences.js';
@@ -74,7 +76,11 @@
   let command = $state<{ type: 'top' | 'home' | 'room' | 'walk' | 'orbit' | 'focus'; serial: number }>({ type: 'room', serial: 0 });
   let messages = $state<{ role: 'user' | 'assistant'; text: string; changes?: number }[]>([]);
   let draft = $state('');
-  let busy = $state(false);
+  let vrActions = $state.raw<VrActions | null>(null);
+  let vrStatus = $state<VrStatus>('checking');
+  const vrBusy = $derived(vrStatus === 'active' || vrStatus === 'entering');
+  let agentBusy = $state(false);
+  const busy = $derived(agentBusy || vrBusy);
   let agentChecked = $state(false);
   let agentAvailable = $state(false);
   let agentMessage = $state<string>(m.ui_codex_checking());
@@ -331,7 +337,7 @@
     if (!text || busy || !agentAvailable) { return; }
     messages.push({ role: 'user', text });
     draft = '';
-    busy = true;
+    agentBusy = true;
     try {
       const response = await fetch('/api/codex/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -352,7 +358,7 @@
     } catch (cause) {
       messages.push({ role: 'assistant', text: cause instanceof Error ? cause.message : m.ui_codex_connection_error() });
     } finally {
-      busy = false;
+      agentBusy = false;
       requestAnimationFrame(() => messageList?.scrollTo({ top: messageList.scrollHeight, behavior: 'smooth' }));
     }
   }
@@ -431,18 +437,20 @@
       <div class="scene-heading"><div class="scene-title"><button class="icon-button navigator-toggle" aria-label={showNavigator ? m.ui_hide_spaces() : m.ui_show_spaces()} title={m.ui_spaces_objects()} aria-expanded={showNavigator} aria-controls="navigator-panel" onclick={() => updateView({ navigatorOpen: !preferences.navigatorOpen })}><SquaresFour /></button><span>{roomCode === '011' ? m.ui_main_hall() : m.ui_room_name({ code: roomCode })}</span><span class="scene-area">{roomCode} · {room.netAreaM2.toLocaleString(getLocale(), { maximumFractionDigits: 1 })} m²</span></div><div class="header-actions"><button class="icon-button" data-focus-toggle aria-label={m.ui_focus_mode()} title={m.ui_focus_shortcut()} aria-pressed={focusMode} onclick={toggleFocus}><FrameCorners /></button><button class="icon-button inspector-toggle" aria-label={showInspector ? m.ui_hide_inspector() : m.ui_show_inspector()} title={m.ui_properties_assistant()} aria-expanded={showInspector} aria-controls="inspector-panel" onclick={() => updateView({ inspectorOpen: !preferences.inspectorOpen })}><Stack /></button></div></div>
       <div class="scene-toolbar" aria-label={m.ui_furnishing_tools()}><span class="toolbar-label">{m.ui_add()}</span>{#each kinds as kind}<button class="add-button" disabled={!ready || busy || walking} title={kind.short} onclick={() => add(kind.id)}><Plus /><span>{kind.label}</span></button>{/each}<label class="light-add"><Lightbulb /><span class="visually-hidden">{m.light_add()}</span><select class="select-field" aria-label={m.light_add()} disabled={!ready || busy || walking || project.lights.length >= MAX_LIGHTS} value="" onchange={(event) => { const kind = LIGHT_KINDS.find((item) => item === event.currentTarget.value); if (kind) { addLight(kind); } event.currentTarget.value = ''; }}><option value="" disabled>{m.light_add()}</option>{#each LIGHT_KINDS as kind}<option value={kind}>{lightKindLabel(kind)}</option>{/each}</select></label></div>
       <div class="viewport-area">
-        <Viewport {source} {project} {selectedId} {roomCode} {showCeilings} {command} renderQuality={preferences.renderQuality} onselect={selectObject} onroom={(code) => roomCode = code} onerror={(message) => error = message} onmodechange={(value) => walking = value} />
+        <Viewport {source} {project} {selectedId} {roomCode} {showCeilings} {command} renderQuality={preferences.renderQuality} onselect={selectObject} onroom={(code) => roomCode = code} onerror={(message) => error = message} onmodechange={(value) => walking = value} onvrready={(actions) => vrActions = actions} onvrstatus={(status) => vrStatus = status} />
         {#if focusMode}<button class="button focus-return" data-focus-return title={m.ui_show_tools_shortcut()} onclick={toggleFocus}><FrameCorners />{m.ui_show_tools()}</button>{/if}
         <details class="view-settings">
           <summary title={m.ui_view_settings()}><SlidersHorizontal /><span class="visually-hidden">{m.ui_view_settings()}</span></summary>
           <div class="view-settings-content">
-            <label class="field-label">{m.ui_render_quality()}<select class="select-field" aria-label={m.ui_render_quality()} value={preferences.renderQuality} onchange={(event) => updateView({ renderQuality: event.currentTarget.value as ViewPreferences['renderQuality'] })}><option value="balanced">{m.ui_render_balanced()}</option><option value="economy">{m.ui_render_economy()}</option></select></label>
+            <label class="field-label">{m.ui_render_quality()}<select class="select-field" aria-label={m.ui_render_quality()} value={preferences.renderQuality} disabled={vrBusy} onchange={(event) => updateView({ renderQuality: event.currentTarget.value as ViewPreferences['renderQuality'] })}><option value="balanced">{m.ui_render_balanced()}</option><option value="economy">{m.ui_render_economy()}</option></select></label>
             <p>{m.ui_render_economy_description()}</p>
             <label class="field-label property-group">{m.light_daylight()}<div class="unit-input"><input type="number" aria-label={m.light_daylight()} min="0" max="100" step="10" value={Math.round(project.lighting.daylight * 100)} disabled={!ready || busy} onchange={(event) => apply([{ type: 'setLighting', daylight: event.currentTarget.valueAsNumber / 100 }])} /><span>%</span></div></label>
             <p>{m.light_daylight_help()}</p><p>{m.light_limits({ maximum: MAX_LIGHTS })}</p>
+            <a class="text-button" href="/vr"><VirtualReality />{m.vr_open_viewer()}</a>
+            <p role="status">{vrStatusLabel(vrStatus)}</p><p>{m.vr_economy()}</p><p>{m.vr_safety()}</p>
           </div>
         </details>
-        <div class="view-tools" aria-label={m.ui_camera()}><button class="icon-button" title={m.ui_home_view_shortcut()} aria-label={m.ui_home_view()} onclick={() => view('home')}><House /></button><button class="icon-button" title={m.ui_top_view_shortcut()} aria-label={m.ui_top_view()} onclick={() => view('top')}><SquaresFour /></button><button class="icon-button" title={m.ui_focus_selection_shortcut()} aria-label={m.ui_focus_selection()} onclick={() => view('focus')}><ArrowsOut /></button><div class="tool-divider"></div><button class="icon-button" class:pressed={showCeilings} title={m.ui_show_ceilings()} aria-label={m.ui_show_ceilings()} aria-pressed={showCeilings} onclick={() => showCeilings = !showCeilings}><Stack /></button><button class="icon-button" class:pressed={walking} title={m.ui_walk_shortcut()} aria-label={walking ? m.ui_walk_end() : m.ui_walk_start()} aria-pressed={walking} onclick={() => view(walking ? 'orbit' : 'walk')}><PersonSimpleWalk /></button></div>
+        <div class="view-tools" aria-label={m.ui_camera()}><button class="icon-button" title={m.ui_home_view_shortcut()} aria-label={m.ui_home_view()} onclick={() => view('home')}><House /></button><button class="icon-button" title={m.ui_top_view_shortcut()} aria-label={m.ui_top_view()} onclick={() => view('top')}><SquaresFour /></button><button class="icon-button" title={m.ui_focus_selection_shortcut()} aria-label={m.ui_focus_selection()} onclick={() => view('focus')}><ArrowsOut /></button><div class="tool-divider"></div><button class="icon-button" class:pressed={showCeilings} title={m.ui_show_ceilings()} aria-label={m.ui_show_ceilings()} aria-pressed={showCeilings} onclick={() => showCeilings = !showCeilings}><Stack /></button><button class="icon-button" class:pressed={walking} title={m.ui_walk_shortcut()} aria-label={walking ? m.ui_walk_end() : m.ui_walk_start()} aria-pressed={walking} onclick={() => view(walking ? 'orbit' : 'walk')}><PersonSimpleWalk /></button><button class="icon-button" title={vrStatusLabel(vrStatus)} aria-label={vrStatus === 'active' ? m.vr_exit() : m.vr_enter()} aria-pressed={vrStatus === 'active'} disabled={!vrActions || agentBusy || (vrStatus !== 'ready' && vrStatus !== 'active')} onclick={() => { if (vrStatus === 'active') { void vrActions?.exit(); } else { error = ''; void vrActions?.enter(); } }}><VirtualReality /></button></div>
         <div class="canvas-caption"><span class="view-indicator"></span>{walking ? m.ui_walk_help() : m.ui_orbit_help()}</div>
         <div class="scale-note">{m.ui_metres()} <span aria-hidden="true">·</span> Y-up</div>
       </div>
@@ -486,7 +494,7 @@
         <div class="messages" bind:this={messageList} role="log" aria-live="polite" aria-label={m.ui_codex_conversation()}>
           {#if messages.length === 0}<div class="assistant-intro"><div class="assistant-symbol"><Sparkle /></div><h3>{m.ui_assistant_intro_title()}</h3><p>{m.ui_assistant_intro_description()}</p><button class="suggestion" disabled={!agentAvailable || busy} onclick={() => draft = m.ui_suggestion_prompt()}>{m.ui_suggestion_label()}<ArrowSquareOut /></button><p class="reversible-note"><ArrowCounterClockwise />{m.ui_ai_undo_note()}</p></div>{/if}
           {#each messages as message}<div class="message" class:user-message={message.role === 'user'}><span class="message-author">{message.role === 'user' ? m.ui_you() : 'Codex'}</span><p>{message.text}</p>{#if message.changes}<span class="change-receipt"><Check />{m.ui_operations_applied({ count: message.changes })}</span>{/if}</div>{/each}
-          {#if busy}<div class="agent-working"><span class="working-dot"></span>{m.ui_codex_working()}</div>{/if}
+          {#if agentBusy}<div class="agent-working"><span class="working-dot"></span>{m.ui_codex_working()}</div>{/if}
         </div>
         {#if !agentAvailable}<div class="agent-unavailable"><WarningCircle /><div><p>{agentMessage}</p>{#if agentChecked}<button class="text-button" onclick={checkAgent}>{m.ui_check_again()}</button>{/if}</div></div>{/if}
         <form class="chat-form" onsubmit={(event) => { event.preventDefault(); void send(); }}>

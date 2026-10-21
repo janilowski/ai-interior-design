@@ -48,7 +48,7 @@ export class WalkArea {
   private readonly obstacles: Obstacle[];
   private readonly floors: Obstacle[];
 
-  constructor(private readonly source: Scene) {
+  constructor(private readonly source: Scene, private readonly bodyHeight = EYE_HEIGHT) {
     this.rooms = source.rooms.filter((room) => room.candidateWalkable && !room.flatStairPlaceholder && !EXCLUDED_ROOMS.has(room.sourceCode));
     this.floors = this.rooms.flatMap((room): Obstacle[] => {
       const floor = source.objects.find((object) => object.id === room.floorObjectId);
@@ -66,7 +66,7 @@ export class WalkArea {
       }
       const base = object.transform.position[1] + object.geometry.baseY * object.transform.scale[1];
       const top = base + object.geometry.height * object.transform.scale[1];
-      return base < EYE_HEIGHT + BODY_RADIUS && top > BODY_RADIUS;
+      return base < this.bodyHeight + BODY_RADIUS && top > BODY_RADIUS;
     }).map((object) => {
       const footprint = worldFootprint(object);
       const xs = footprint.outer.map(([x]) => x);
@@ -104,7 +104,7 @@ export class WalkArea {
     }
 
     for (const object of furniture) {
-      if (object.position[1] > EYE_HEIGHT + BODY_RADIUS || object.position[1] + object.dimensions[1] < BODY_RADIUS) {
+      if (object.position[1] > this.bodyHeight + BODY_RADIUS || object.position[1] + object.dimensions[1] < BODY_RADIUS) {
         continue;
       }
       const dx = x - object.position[0];

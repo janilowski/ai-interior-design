@@ -93,6 +93,33 @@ To konserwatywny spacer po płaskiej rekonstrukcji, nie zweryfikowana nawigacja 
 
 Współrzędne są już w metrach, Y-up, z podłogą na Y=0. Wysokości i materiały są założone; oryginalny DWG nie został zdekodowany. Jedna ściana ma niemanifoldową topologię opisaną w raporcie. Nie jest to pomiarowy BIM. Nowe elementy mają pochodzenie `demo`, `user` lub `ai`, bez wymyślonych uchwytów CAD. Edycja dopuszcza swobodne pozycjonowanie w granicach liczbowych; nie jest solverem kolizji mebli ani ogólnym CAD-em.
 
+## WebXR — eksperymentalny podgląd
+
+Ikona gogli uruchamia natywne `immersive-vr` po kliknięciu i zgodzie użytkownika. Wysokość oczu pochodzi z `local-floor` gogli, bez dodatkowego podnoszenia kamery o 1,65 m. Przytrzymaj spust kontrolera, wskaż podłogę i puść, aby teleportować się do zielonego celu. Czerwony cel oznacza niedostępne miejsce. Prawy drążek obraca skokowo o 30°, po powrocie do środka można obrócić ponownie. Nie ma płynnego ruchu drążkiem ani sterowania dłońmi. Zakończ sesję w przeglądarce/goglach albo przyciskiem „Wyjdź z VR”.
+
+Teleport i przesunięcia śledzonej głowy sprawdzają te same podłogi, otwory, wyłączenia schodów, ściany i aktualne wyposażenie co spacer. VR rezerwuje konserwatywnie 2,2 m prześwitu. Utrata śledzenia anuluje celowanie. To nie jest system bezpieczeństwa fizycznego: używaj granic gogli i nie chodź w stronę rzeczywistych przeszkód. Model nadal jest płaską rekonstrukcją o założonych wysokościach.
+
+VR używa istniejącej pętli Threlte/Three, profilu oszczędnego bez cieni i odbić, skali framebufferu 0,75 i foveation 1, jeżeli urządzenie ją wspiera. Sufity są widoczne podczas sesji. Wyjście przywraca zwykłą kamerę, preferencje i renderowanie na żądanie. Edycja jest zablokowana na czas sesji; projekt się nie zmienia. Brak WebXR lub odmowa zgody pozostawiają działający podgląd 3D.
+
+### Gogle w sieci lokalnej
+
+`http://127.0.0.1:5173/vr` pozwala sprawdzić podgląd na tym samym komputerze. Gogle wymagają własnego bezpiecznego kontekstu HTTPS. **Nie wystawiaj serwera edytora ani bridge’a Codex do sieci.** Osobny proces udostępnia tylko `/vr`, jego dane i zbudowane zasoby; blokuje endpointy AI, pozostałe strony i wszystkie metody poza GET/HEAD.
+
+```sh
+bun run build
+VR_ORIGIN=https://192.168.1.20:8443 \
+VR_HOST=192.168.1.20 \
+VR_TLS_CERT=/absolute/path/viewer-cert.pem \
+VR_TLS_KEY=/absolute/path/viewer-key.pem \
+bun run vr:serve
+```
+
+Zastąp IP adresem komputera. Certyfikat musi obejmować ten adres i być zaufany przez przeglądarkę gogli; samo ominięcie ostrzeżenia TLS nie wystarcza. Przy lokalnym CA instaluj na urządzeniu wyłącznie jego certyfikat publiczny, nigdy klucz prywatny. Serwer domyślnie wiąże tylko `127.0.0.1`; nasłuch LAN wymaga jawnego `VR_HOST`. Origin musi być dokładnym adresem HTTPS z jawnym portem innym niż 443. Host, Origin i Fetch Metadata są sprawdzane przed obsługą aplikacji. Ogranicz zaporą dostęp do zaufanej sieci: podgląd modelu nie ma osobnego logowania.
+
+Otwórz `https://192.168.1.20:8443/vr` w goglach i wczytaj JSON wyeksportowany z edytora. Inny origin ma osobny zapis przeglądarki. Widok `/vr` tylko odczytuje zapis istniejący pod swoim adresem; import jest tymczasowy, bez zapisu i bez połączenia z Codexem. Domyślnie pokazuje demonstracyjną aranżację.
+
+Przeglądarkowy test z IWER potwierdza sesję, oba widoki stereo, śledzoną wysokość, teleport, obrót i powrót do bezczynności. **Nie potwierdza działania ani płynności na fizycznych goglach.** Przed użyciem sprawdź zaufanie TLS, kontrolery, wysokość i komfort na docelowym urządzeniu. Zadanie #4 pozostaje otwarte do tej weryfikacji.
+
 ## Sprawdzenia
 
 ```sh
@@ -103,6 +130,8 @@ bun run test:browser
 bun run test:i18n
 bun run test:lights
 bun run test:surfaces
+bun run test:vr
+bun run test:vr-server
 ```
 
 Test przeglądarki wymaga uruchomionego `bun run dev` i Chromium z Playwright (`bunx playwright install chromium`, jeśli nie ma go lokalnie). `CHROMIUM_PATH` pozwala wskazać istniejący plik wykonywalny; `DEMO_URL` zmienia adres. Domyślnie test nie zużywa limitu konta. `CODEX_SMOKE=1 bun run test:browser` dodatkowo wysyła rzeczywiste polecenie do zalogowanego Codexa.
@@ -116,6 +145,8 @@ Test przeglądarki wymaga uruchomionego `bun run dev` i Chromium z Playwright (`
 `bun scripts/probe-codex.ts --lights` sprawdza rzeczywiste dodanie lampy i zmianę światła dziennego przez Codexa. Używa projektu w pamięci; nie modyfikuje zapisu przeglądarki.
 
 `test:lights` sprawdza ręczną edycję lamp, zapis v3, undo/redo, import/eksport, dzień/noc oraz rzeczywistą zmianę pikseli i powrót identycznego obrazu po undo. Konto Codex jest w tym teście symulowane. `test:surfaces` tworzy bliskie porównanie kamienia, cegły i betonu przy wypukłości 0/1/2, bez zmiany koloru, kamery i światła. Sprawdza też zachowanie liczby tekstur, geometrii i shaderów. Oba testy używają Chromium i uruchomionego serwera deweloperskiego.
+
+`test:vr` instaluje IWER wyłącznie wewnątrz testowanej strony. Sprawdza brak WebXR, odmowę zgody, natywną ścieżkę sesji, stereo i faktyczne rysowanie WebGL, ruch kontrolerem, zakończenie sesji, tymczasowy import oraz brak zapisów projektu i żądań API. Emulator jest zależnością deweloperską, nie trafia do aplikacji. `test:vr-server` wymaga wcześniejszego builda i OpenSSL; tworzy tymczasowy certyfikat testowy, uruchamia serwer tylko na loopback i sprawdza dopuszczone zasoby oraz blokady HTTP. Nie konfiguruje zaufania na urządzeniach ani serwera LAN.
 
 Powtarzalny pomiar renderowania przy uruchomionym serwerze:
 
@@ -137,7 +168,7 @@ Format projektu v3 zapisuje wykończenia w `materialOverrides`, lampy osobno w `
 
 ## Kolejny etap
 
-Pracę porządkuje [zadanie nadrzędne #1](https://github.com/janilowski/ai-interior-design/issues/1): [grafika #2](https://github.com/janilowski/ai-interior-design/issues/2), [panele #3](https://github.com/janilowski/ai-interior-design/issues/3) i [spacer WebXR #4](https://github.com/janilowski/ai-interior-design/issues/4). WebXR jest kolejnym etapem; wymaga izolowanego podglądu HTTPS bez wystawiania lokalnego bridge’a Codex do sieci oraz osobnej weryfikacji na fizycznych goglach.
+Pracę porządkuje [zadanie nadrzędne #1](https://github.com/janilowski/ai-interior-design/issues/1): [grafika #2](https://github.com/janilowski/ai-interior-design/issues/2), [panele #3](https://github.com/janilowski/ai-interior-design/issues/3) i [spacer WebXR #4](https://github.com/janilowski/ai-interior-design/issues/4). Podgląd WebXR i izolowany HTTPS są zaimplementowane; pomiar stereo i test komfortu na fizycznych goglach pozostają do wykonania. Nie wymagają wystawiania lokalnego bridge’a Codex do sieci.
 
 Tłumaczenia interfejsu śledzi [zadanie #5](https://github.com/janilowski/ai-interior-design/issues/5).
 

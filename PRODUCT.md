@@ -28,6 +28,8 @@ The 3D space leads. Hand and agent share atomic typed edits. Every edit is rever
 
 Improve surface depth through lighting and optical bump, never by distorting protected architecture. Share local texture data and cache static shadows. Keep an economy profile and on-demand rendering. Independently hide panels or temporarily focus the same canvas; store these device preferences outside the portable project.
 
+Experimental native WebXR uses tracked floor-relative height, collision-checked teleport and snap turns. Reuse the render loop with economy lighting; restore the desktop camera on exit. The separate read-only HTTPS viewer never exposes the editor or Codex routes and never writes the project. Physical headset compatibility, performance and comfort remain unverified; virtual collision checks do not replace headset safety boundaries.
+
 Editable ceiling, spot and point lights share atomic edits, history and persistence with furnishings. Store daylight with the project. Bound forward lighting to eight fixtures and two cached local spotlight shadows; unshadowed lights may pass through walls. Surface relief is optical, not displacement, collision geometry or a photometric simulation.
 
 ## Accessibility & Inclusion

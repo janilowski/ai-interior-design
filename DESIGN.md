@@ -93,6 +93,8 @@ Textured finishes also expose optical bump strength. Furniture material controls
 
 Add lights through a compact native selector in the arrangement toolbar; allow it to wrap on phones. Reuse property fields for emitter position, target, luminous flux, beam angle and color, with a native enabled checkbox. Keep daylight in view settings but store it with the project. Explain the two-shadow budget and unshadowed wall leakage beside the light controls. Material help distinguishes optical relief from protected geometry.
 
+Keep VR entry an explicit headset-icon action, with localized support and permission states. The read-only `/vr` viewer reuses the camera controls, room selector and language switcher without editor panels. Place movement and safety guidance below its canvas; keep import transient and distinguish unsupported hardware from a failed session. On phones let the header wrap rather than shrink controls. During immersion block project editing and force economy lighting without changing saved preferences.
+
 ## Do's and Don'ts
 
 - Do keep the scene dominant and controls close to the work.

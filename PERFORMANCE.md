@@ -97,3 +97,18 @@ Artefakty: `.impeccable/review/render-lights-*.json`,
 `surface-comparison.json` i `surface-comparison.png`. Dodatkowa praca
 fragment shaderów dla ośmiu źródeł nie jest mierzona liczbą wywołań: wymaga
 osobnego pomiaru czasu GPU na urządzeniu.
+
+## WebXR
+
+Sesja `immersive-vr` używa istniejącej pętli renderowania Threlte/Three,
+bez dodatkowego requestAnimationFrame. Wymusza profil oszczędny: brak cieni
+i odbić środowiska, skala framebufferu XR 0,75 i foveation 1, jeśli wspierana.
+Nie zmienia DPR podczas prezentacji ani zapisanych preferencji. Zwykła
+kamera, jakość i renderowanie na żądanie wracają po zakończeniu sesji.
+
+`bun run test:vr` sprawdza natywną ścieżkę WebXR z IWER w Chromium:
+dwa widoki oczu z osobnymi dodatnimi viewportami, rzeczywiste wywołania
+WebGL, teleport i obrót zmieniające obraz oraz zero rysowania w spoczynku
+po wyjściu. Emulator i SwiftShader nie mierzą sprzętowego czasu GPU,
+stabilności klatek, opóźnienia śledzenia ani komfortu. Fizyczne gogle nadal
+wymagają osobnego pomiaru w zadaniu #4; nie deklarujemy docelowego FPS.

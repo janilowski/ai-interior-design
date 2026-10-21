@@ -15,6 +15,7 @@
   import { SceneMaterials } from '#lib/scene/materials.js';
   import { EYE_HEIGHT, WALK_SPEED, WalkArea } from '#lib/scene/walk.js';
   import { m } from '#lib/paraglide/messages.js';
+  import { VrController, type VrActions, type VrStatus, type VrError } from '#lib/scene/vr.js';
 
   interface Props {
     source: Scene;
@@ -28,9 +29,11 @@
     command: { type: 'top' | 'home' | 'room' | 'walk' | 'orbit' | 'focus'; serial: number };
     onerror?: (message: string) => void;
     onmodechange?: (walking: boolean) => void;
+    onvrready?: (actions: VrActions | null) => void;
+    onvrstatus?: (status: VrStatus) => void;
   }
 
-  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange }: Props = $props();
+  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange, onvrready, onvrstatus }: Props = $props();
   const context = useThrelte();
   const architecture = new Group();
   const furniture = new Group();
@@ -47,6 +50,10 @@
   let walkArea: WalkArea;
   let lighting: SceneLighting | undefined;
   let localLights: LocalLights | undefined;
+  let vr: VrController | undefined;
+  let vrStatus = $state<VrStatus>('checking');
+  const immersive = $derived(vrStatus === 'active' || vrStatus === 'entering');
+  const quality = $derived(immersive ? 'economy' : renderQuality);
   let selection: BoxHelper | LineSegments | undefined;
   let ready = $state(false);
   let walking = $state(false);
@@ -58,6 +65,7 @@
   const WALK_PITCH_LIMIT = Math.PI * 0.43;
   const PICK_DRAG_THRESHOLD = 5;
   const GROUND_SIZE = 1000;
+  const VR_BODY_HEIGHT = 2.2;
 
   function exitWalk(): void {
     if (!walking || !controls) {
@@ -75,7 +83,7 @@
   }
 
   function frame(box: Box3, mode: 'perspective' | 'top' = 'perspective'): void {
-    if (!controls || box.isEmpty()) {
+    if (!controls || box.isEmpty() || immersive) {
       return;
     }
     exitWalk();
@@ -101,7 +109,7 @@
   }
 
   function beginWalk(): void {
-    if (!controls) {
+    if (!controls || immersive) {
       return;
     }
     const start = walkArea.start(roomCode, project.objects);
@@ -136,7 +144,7 @@
   }
 
   function selectAt(event: PointerEvent): void {
-    if (walking || !pointer || pointer.dragged || event.button !== 0) {
+    if (walking || immersive || !pointer || pointer.dragged || event.button !== 0) {
       return;
     }
     const rect = context.canvas.getBoundingClientRect();
@@ -186,6 +194,7 @@
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) {
       return;
     }
+    if (event.key === 'Escape' && vrStatus === 'active') { void vr?.exit(); return; }
     if (event.key === 'Escape' && walking) {
       exitWalk();
       return;
@@ -213,6 +222,8 @@
     camera.position.set(x, EYE_HEIGHT, z);
     context.invalidate();
   }, { running: () => walking, autoInvalidate: false });
+
+  useTask(() => { vr?.update(); }, { running: () => vrStatus === 'active', autoInvalidate: false });
 
   onMount(() => {
     camera = context.camera.current as PerspectiveCamera;
@@ -259,6 +270,20 @@
     localLights = new LocalLights(context.renderer);
     context.scene.add(localLights.group);
     walkArea = new WalkArea(source);
+    const previousRenderMode = context.renderMode.current;
+    vr = new VrController(context.renderer, context.scene, camera, new WalkArea(source, VR_BODY_HEIGHT), () => project, () => [architecture, furniture], (status) => {
+      if (status === 'entering') { exitWalk(); clearSelection(); }
+      vrStatus = status;
+      if (controls) { controls.enabled = status !== 'entering' && status !== 'active'; }
+      context.renderMode.set(status === 'active' ? 'always' : previousRenderMode);
+      onvrstatus?.(status);
+      context.invalidate();
+    }, (reason: VrError) => {
+      const messages = { permission: m.vr_permission, floor: m.vr_floor, start: m.vr_start_failed, room: m.vr_room, tracking: m.vr_tracking };
+      onerror?.(messages[reason]());
+    });
+    onvrready?.({ enter: () => vr!.enter(roomCode), exit: () => vr!.exit() });
+    void vr.checkSupport();
     context.canvas.addEventListener('pointerdown', pointerDown);
     context.canvas.addEventListener('pointermove', pointerMove);
     context.canvas.addEventListener('pointerup', selectAt);
@@ -278,6 +303,10 @@
 
     return () => {
       ready = false;
+      onvrready?.(null);
+      vr?.dispose();
+      vr = undefined;
+      context.renderMode.set(previousRenderMode);
       controls?.removeEventListener('change', context.invalidate);
       controls?.dispose();
       context.canvas.removeEventListener('pointerdown', pointerDown);
@@ -380,9 +409,9 @@
     if (!ready) {
       return;
     }
-    lighting?.setQuality(renderQuality);
+    lighting?.setQuality(quality);
     lighting?.setDaylight(project.lighting.daylight);
-    localLights?.update(project.lights, renderQuality);
+    localLights?.update(project.lights, quality);
     context.invalidate();
   });
 
@@ -392,7 +421,7 @@
     }
     for (const mesh of meshes.values()) {
       if (mesh.userData.category === 'ceilings') {
-        mesh.visible = showCeilings;
+        mesh.visible = showCeilings || immersive;
       }
     }
     lighting?.invalidateShadows();
@@ -423,6 +452,7 @@
     // Refresh the outline after transforms and mesh replacements.
     project.revision;
     clearSelection();
+    if (immersive) { return; }
     const original = id ? meshes.get(id) : undefined;
     const object = original ?? furniture.children.find((child) => child.userData.objectId === id) ?? localLights?.group.children.find((child) => child.userData.objectId === id);
     if (object) {
