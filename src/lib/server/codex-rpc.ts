@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
@@ -38,23 +39,23 @@ export class CodexRpc {
 		delete env.OPENAI_BASE_URL;
 		env.RUST_LOG = 'off';
 		this.child = spawn(command, args, { cwd, env, stdio: 'pipe' });
-		this.child.stdin.on('error', () => this.fail(new CodexError('Utracono połączenie z lokalnym Codex.')));
+		this.child.stdin.on('error', () => this.fail(new CodexError(m.err_codex_lost())));
 		const lines = createInterface({ input: this.child.stdout });
 		lines.on('line', (line) => {
 			if (Buffer.byteLength(line) > MAX_LINE_BYTES) {
-				this.fail(new CodexError('Codex przekroczył limit odpowiedzi.'));
+				this.fail(new CodexError(m.err_codex_response_limit()));
 				return;
 			}
 			try {
 				this.receive(JSON.parse(line) as RpcMessage);
 			} catch {
-				this.fail(new CodexError('Nieprawidłowa odpowiedź protokołu Codex.'));
+				this.fail(new CodexError(m.err_codex_protocol()));
 			}
 		});
 		// Drain diagnostics without forwarding possible account or credential details.
 		this.child.stderr.resume();
-		this.child.on('error', () => this.fail(new CodexError('Nie można uruchomić Codex. Wykonaj bun install.', 'NOT_INSTALLED')));
-		this.child.on('exit', () => this.fail(new CodexError('Lokalny proces Codex zakończył połączenie.')));
+		this.child.on('error', () => this.fail(new CodexError(m.err_codex_start(), 'NOT_INSTALLED')));
+		this.child.on('exit', () => this.fail(new CodexError(m.err_codex_process_exit())));
 	}
 
 	async initialize(): Promise<void> {
@@ -67,13 +68,13 @@ export class CodexRpc {
 
 	request<T = unknown>(method: string, params: Record<string, unknown>, timeout = RPC_TIMEOUT_MS): Promise<T> {
 		if (this.closed) {
-			return Promise.reject(new CodexError('Połączenie z Codex zostało zamknięte.'));
+			return Promise.reject(new CodexError(m.err_codex_closed()));
 		}
 		const id = this.nextId++;
 		return new Promise<T>((resolve, reject) => {
 			const timer = setTimeout(() => {
 				this.pending.delete(id);
-				reject(new CodexError('Codex nie odpowiedział w wyznaczonym czasie.', 'TIMEOUT'));
+				reject(new CodexError(m.err_codex_timeout(), 'TIMEOUT'));
 			}, timeout);
 			this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer });
 			this.send({ id, method, params });
@@ -97,7 +98,7 @@ export class CodexRpc {
 		if (this.closed) {
 			return;
 		}
-		this.fail(new CodexError('Połączenie zakończone.'));
+		this.fail(new CodexError(m.err_connection_ended()));
 	}
 
 	private send(message: RpcMessage): void {
@@ -117,10 +118,10 @@ export class CodexRpc {
 			if (message.error) {
 				const detail = message.error.message;
 				const messageText = /timeout|timed out|connect|network|dns/i.test(detail)
-					? 'Nie można połączyć się z usługą konta ChatGPT. Sprawdź internet i ponów połączenie.'
+					? m.err_account_network()
 					: /limit|quota|usage/i.test(detail)
-						? 'Osiągnięto limit Codex na koncie ChatGPT. Poczekaj na odnowienie limitu.'
-						: 'Codex odrzucił żądanie. Sprawdź logowanie i dostępność konta.';
+						? m.err_account_limit()
+						: m.err_account_rejected();
 				pending.reject(new CodexError(messageText, String(message.error.code)));
 			} else {
 				pending.resolve(message.result);

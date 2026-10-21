@@ -6,3 +6,8 @@ test-results/
 .env
 .env.*
 !.env.example
+src/lib/paraglide/
+project.inlang/cache/
+project.inlang/.gitignore
+project.inlang/README.md
+project.inlang/meta.json

@@ -61,6 +61,12 @@ To konserwatywny spacer po płaskiej rekonstrukcji, nie zweryfikowana nawigacja 
 
 Współrzędne są już w metrach, Y-up, z podłogą na Y=0. Wysokości i materiały są założone; oryginalny DWG nie został zdekodowany. Jedna ściana ma niemanifoldową topologię opisaną w raporcie. Nie jest to pomiarowy BIM. Nowe elementy mają pochodzenie `demo`, `user` lub `ai`, bez wymyślonych uchwytów CAD. Edycja dopuszcza swobodne pozycjonowanie w granicach liczbowych; nie jest solverem kolizji mebli ani ogólnym CAD-em.
 
+## Tłumaczenia
+
+Katalogi PL/EN/IT są w `messages/`, a konfiguracja Paraglide JS 2 w `project.inlang/`. Kompilacja używa zainstalowanego lokalnie pluginu JSON, bez pobierania z CDN. Wygenerowany `src/lib/paraglide/` jest ignorowany przez Git; dev, build, check i test kompilują go automatycznie. Ręczna kompilacja: `bun run i18n:compile`.
+
+Język żądania pochodzi z cookie; bez poprawnego wyboru pozostaje polski. Middleware izoluje język równoległych żądań, również błędów bridge’a. Nie zmienia danych projektu ani nazw CAD. Testy sprawdzają zgodność kluczy i parametrów, liczby mnogie oraz izolację SSR.
+
 ## Sprawdzenia
 
 ```sh
