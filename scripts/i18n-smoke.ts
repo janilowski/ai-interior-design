@@ -49,7 +49,7 @@ async function expectInterface(page: Page, locale: Locale): Promise<void> {
 	await expect(page.locator('html')).toHaveAttribute('lang', locale);
 	await expect(page.locator('.language-switcher select')).toHaveValue(locale);
 	await expect(page.getByRole('button', { name: messages.label_showcase, exact: true })).toBeEnabled();
-	await expect(page.locator('canvas')).toHaveAttribute('aria-label', messages.cmp_canvas_help);
+	await expect(page.locator('canvas')).toHaveAttribute('aria-label', `${messages.cmp_canvas_help} ${messages.cmp_drag_help}`);
 	await expect(page.locator('canvas')).toBeVisible();
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(page.locator('vite-error-overlay')).toHaveCount(0);

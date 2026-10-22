@@ -8,7 +8,7 @@
   } from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import type { Scene } from '#lib/model-types.js';
-  import type { DesignObject, Project } from '#lib/project.js';
+  import type { DesignObject, OperationBatch, Project } from '#lib/project.js';
   import { designGroup, disposeGroup, sourceGeometry } from '#lib/scene/geometry.js';
   import { SceneLighting, type RenderQuality } from '#lib/scene/lighting.js';
   import { LocalLights } from '#lib/scene/lights.js';
@@ -16,6 +16,7 @@
   import { EYE_HEIGHT, WALK_SPEED, WalkArea } from '#lib/scene/walk.js';
   import { m } from '#lib/paraglide/messages.js';
   import { VrController, type VrActions, type VrStatus, type VrError } from '#lib/scene/vr.js';
+  import { ObjectDrag } from '#lib/scene/object-drag.js';
 
   interface Props {
     source: Scene;
@@ -31,9 +32,12 @@
     onmodechange?: (walking: boolean) => void;
     onvrready?: (actions: VrActions | null) => void;
     onvrstatus?: (status: VrStatus) => void;
+    canEdit?: boolean;
+    onedit?: (batch: OperationBatch) => boolean;
+    ondragchange?: (active: boolean) => void;
   }
 
-  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange, onvrready, onvrstatus }: Props = $props();
+  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange, onvrready, onvrstatus, canEdit = false, onedit, ondragchange }: Props = $props();
   const context = useThrelte();
   const architecture = new Group();
   const furniture = new Group();
@@ -50,6 +54,7 @@
   let walkArea: WalkArea;
   let lighting: SceneLighting | undefined;
   let localLights: LocalLights | undefined;
+  let objectDrag: ObjectDrag | undefined;
   let vr: VrController | undefined;
   let vrStatus = $state<VrStatus>('checking');
   const immersive = $derived(vrStatus === 'active' || vrStatus === 'entering');
@@ -86,6 +91,7 @@
     if (!controls || box.isEmpty() || immersive) {
       return;
     }
+    objectDrag?.cancel();
     exitWalk();
     const center = box.getCenter(new Vector3());
     const size = box.getSize(new Vector3());
@@ -112,6 +118,7 @@
     if (!controls || immersive) {
       return;
     }
+    objectDrag?.cancel();
     const start = walkArea.start(roomCode, project.objects);
     if (!start) {
       onerror?.(m.cmp_walk_unavailable());
@@ -238,7 +245,7 @@
     controls.maxDistance = 180;
     controls.enableDamping = false;
     controls.addEventListener('change', context.invalidate);
-    context.canvas.setAttribute('aria-label', m.cmp_canvas_help());
+    context.canvas.setAttribute('aria-label', `${m.cmp_canvas_help()}${onedit ? ` ${m.cmp_drag_help()}` : ''}`);
     context.canvas.tabIndex = 0;
 
     for (const object of source.objects) {
@@ -270,9 +277,24 @@
     localLights = new LocalLights(context.renderer);
     context.scene.add(localLights.group);
     walkArea = new WalkArea(source);
+    objectDrag = new ObjectDrag(context.canvas, camera, controls, source, {
+      getProject: () => project,
+      getGroup: (id) => designMeshes.get(id)?.group,
+      getPickables: () => [furniture, architecture, localLights!.group],
+      canStart: () => canEdit && Boolean(onedit) && !walking && !immersive,
+      onselect,
+      onpreview: () => {
+        if (selection instanceof BoxHelper) { selection.update(); }
+        lighting?.invalidateShadows();
+        localLights?.invalidateShadows();
+        context.invalidate();
+      },
+      onstatechange: (active) => { pointer = undefined; ondragchange?.(active); },
+      oncommit: (batch) => onedit?.(batch) ?? false
+    });
     const previousRenderMode = context.renderMode.current;
     vr = new VrController(context.renderer, context.scene, camera, new WalkArea(source, VR_BODY_HEIGHT), () => project, () => [architecture, furniture], (status) => {
-      if (status === 'entering') { exitWalk(); clearSelection(); }
+      if (status === 'entering') { objectDrag?.cancel(); exitWalk(); clearSelection(); }
       vrStatus = status;
       if (controls) { controls.enabled = status !== 'entering' && status !== 'active'; }
       context.renderMode.set(status === 'active' ? 'always' : previousRenderMode);
@@ -290,7 +312,7 @@
     const endPointer = () => { pointer = undefined; };
     const keyUp = (event: KeyboardEvent) => { keys.delete(event.code); };
     const clearKeys = () => { keys.clear(); pointer = undefined; };
-    const lostContext = (event: Event) => { event.preventDefault(); onerror?.(m.cmp_webgl_context_lost()); };
+    const lostContext = (event: Event) => { event.preventDefault(); objectDrag?.cancel(); onerror?.(m.cmp_webgl_context_lost()); };
     const restoredContext = () => { lighting?.restore(); localLights?.invalidateShadows(); context.invalidate(); };
     context.canvas.addEventListener('webglcontextlost', lostContext);
     context.canvas.addEventListener('webglcontextrestored', restoredContext);
@@ -303,6 +325,8 @@
 
     return () => {
       ready = false;
+      objectDrag?.dispose();
+      objectDrag = undefined;
       onvrready?.(null);
       vr?.dispose();
       vr = undefined;
@@ -331,6 +355,16 @@
       meshes.clear();
       designMeshes.clear();
     };
+  });
+
+  $effect(() => {
+    if (!ready) { return; }
+    // Reject stale previews before another edit or mode can own the scene.
+    project.revision;
+    canEdit;
+    walking;
+    immersive;
+    objectDrag?.validate();
   });
 
   $effect(() => {

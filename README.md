@@ -11,7 +11,8 @@ Otwórz **http://127.0.0.1:5173**. Proces działa wyłącznie na loopback. Nie w
 
 ## Edytor
 
-- Przeciąganie obraca kamerę, kółko przybliża, prawy przycisk przesuwa widok.
+- Przeciąganie tła obraca kamerę, kółko przybliża, prawy przycisk przesuwa widok.
+- Chwyć wyposażenie myszą lub jednym palcem, aby przesunąć je po podłodze przypisanego pomieszczenia. Podstawa automatycznie trafia na Y=0; cały obrócony obrys musi mieścić się na podłodze, poza jej otworami. Poza nią pozostaje ostatnie poprawne położenie. Puszczenie zapisuje jeden krok historii; Esc, utrata chwytu lub drugi palec anulują gest. Kliknięcie bez przeciągnięcia tylko zaznacza. Architektura i lampy nie podlegają temu gestowi; w spacerze i VR jest wyłączony.
 - Wybierz przestrzeń z listy lub obiekt w scenie. Przyciski nad sceną chowają osobno nawigator i panel właściwości/AI, także na desktopie.
 - Pasek nad sceną dodaje gabloty, postumenty, panele i ławki. Właściwości zmieniają pozycję podstawy, obrót, wymiary i kolor. Duplikowanie i usuwanie dotyczą aranżacji.
 - Cztery elementy w przestrzeni 011 są wyraźnie oznaczone jako demo. Położenie, obrót, wymiary, otwory i kolizje architektury źródłowej są chronione. Jej wykończenia można zmieniać osobno.
@@ -29,7 +30,7 @@ Otwórz **http://127.0.0.1:5173**. Proces działa wyłącznie na loopback. Nie w
 | Strzałki / Shift+strzałki | Przesuń element o 0,25 / 1 m |
 | T / H / F | Widok z góry / cały budynek / zaznaczenie |
 | V | Tryb skupienia / powrót do narzędzi |
-| Esc | Wyjdź ze spaceru, następnie z trybu skupienia / usuń zaznaczenie |
+| Esc | Anuluj przeciąganie / wyjdź ze spaceru, następnie z trybu skupienia / usuń zaznaczenie |
 
 Skróty edycji nie przechwytują pisania w polach formularzy.
 
@@ -91,7 +92,7 @@ To konserwatywny spacer po płaskiej rekonstrukcji, nie zweryfikowana nawigacja 
 
 Źródła w `MIA02_13_00S-3D-model/space-model/` pozostają niezmienione. `scene.json` jest źródłem prawdy. Renderer tworzy geometrię z JSON, z otworami i stabilnymi identyfikatorami `objects[].id`; nie nakłada nieaktualnego GLB. `GLB extras.objectId` służy do porównania tożsamości w testach. Kody `roomIds`, np. `011`, różnią się od katalogowych ID `room-011`.
 
-Współrzędne są już w metrach, Y-up, z podłogą na Y=0. Wysokości i materiały są założone; oryginalny DWG nie został zdekodowany. Jedna ściana ma niemanifoldową topologię opisaną w raporcie. Nie jest to pomiarowy BIM. Nowe elementy mają pochodzenie `demo`, `user` lub `ai`, bez wymyślonych uchwytów CAD. Edycja dopuszcza swobodne pozycjonowanie w granicach liczbowych; nie jest solverem kolizji mebli ani ogólnym CAD-em.
+Współrzędne są już w metrach, Y-up, z podłogą na Y=0. Wysokości i materiały są założone; oryginalny DWG nie został zdekodowany. Jedna ściana ma niemanifoldową topologię opisaną w raporcie. Nie jest to pomiarowy BIM. Nowe elementy mają pochodzenie `demo`, `user` lub `ai`, bez wymyślonych uchwytów CAD. Pola współrzędnych i operacje AI nadal dopuszczają swobodne pozycjonowanie w granicach liczbowych. Przeciąganie ogranicza obrys do podłogi, ale nie rozwiązuje kolizji ze ścianami ani innymi meblami i nie przenosi między pomieszczeniami.
 
 ## WebXR — eksperymentalny podgląd
 
@@ -129,6 +130,7 @@ bun run build
 bun run test:browser
 bun run test:i18n
 bun run test:lights
+bun run test:drag
 bun run test:surfaces
 bun run test:vr
 bun run test:vr-server
@@ -137,6 +139,8 @@ bun run test:vr-server
 Test przeglądarki wymaga uruchomionego `bun run dev` i Chromium z Playwright (`bunx playwright install chromium`, jeśli nie ma go lokalnie). `CHROMIUM_PATH` pozwala wskazać istniejący plik wykonywalny; `DEMO_URL` zmienia adres. Domyślnie test nie zużywa limitu konta. `CODEX_SMOKE=1 bun run test:browser` dodatkowo wysyła rzeczywiste polecenie do zalogowanego Codexa.
 
 `test:i18n` sprawdza języki, edycję, zachowanie zapisu po zmianie języka i układ mobilny. Stan konta Codex jest w tym teście zastąpiony kontrolowaną odpowiedzią; nie jest to test odpowiedzi modelu. Testy logiki dodatkowo sprawdzają kompletność katalogów, parametry, liczby mnogie i izolację języka równoległych żądań SSR.
+
+`test:drag` sprawdza natywne przeciąganie myszą i dotykiem, podgląd bez zapisu i alokacji buforów/shaderów, przyciągnięcie do podłogi, jeden krok undo/redo, odświeżenie i anulowanie gestu. Weryfikuje ochronę architektury, brak edycji w `/vr` i brak rysowania WebGL w spoczynku. Status Codexa jest symulowany; test nie wysyła poleceń do modelu.
 
 `APPEARANCE_SMOKE=1 bun run test:browser` zamiast dodawania gablot sprawdza rzeczywistą zmianę wszystkich ścian przestrzeni 011 na kamień, zachowanie wyposażenia i cofnięcie całej transakcji.
 
@@ -173,6 +177,8 @@ Pracę porządkuje [zadanie nadrzędne #1](https://github.com/janilowski/ai-inte
 Tłumaczenia interfejsu śledzi [zadanie #5](https://github.com/janilowski/ai-interior-design/issues/5).
 
 Lampy śledzi [zadanie #8](https://github.com/janilowski/ai-interior-design/issues/8), a mocniejszy relief materiałów [zadanie #7](https://github.com/janilowski/ai-interior-design/issues/7).
+
+Przeciąganie wyposażenia śledzi [zadanie #11](https://github.com/janilowski/ai-interior-design/issues/11). Pomysły na [generowanie własnych modeli #10](https://github.com/janilowski/ai-interior-design/issues/10) i [import wyposażenia z Revita #12](https://github.com/janilowski/ai-interior-design/issues/12) pozostają w backlogu; wymagają wspólnego formatu i lokalnego zapisu zasobów modeli.
 
 Opcjonalnie uruchom wersję zbudowaną lokalnie:
 

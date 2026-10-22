@@ -3,7 +3,7 @@
   import { Canvas } from '@threlte/core';
   import { AgXToneMapping, PCFShadowMap } from 'three';
   import type { Scene } from '#lib/model-types.js';
-  import type { Project } from '#lib/project.js';
+  import type { OperationBatch, Project } from '#lib/project.js';
   import type { RenderQuality } from '#lib/scene/lighting.js';
   import { m } from '#lib/paraglide/messages.js';
   import SceneView from './Scene.svelte';
@@ -23,6 +23,9 @@
     onmodechange?: (walking: boolean) => void;
     onvrready?: (actions: VrActions | null) => void;
     onvrstatus?: (status: VrStatus) => void;
+    canEdit?: boolean;
+    onedit?: (batch: OperationBatch) => boolean;
+    ondragchange?: (active: boolean) => void;
   }
 
   let props: Props = $props();
