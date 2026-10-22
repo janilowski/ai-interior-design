@@ -44,6 +44,11 @@
   --settings-width: 15rem;
   --language-control-width: 6.5rem;
   --icon-size: 1.125rem;
+  --prop-dialog-width: 58rem;
+  --prop-preview-height: 20rem;
+  --prop-list-height: 29rem;
+  --prop-mobile-list-height: 10rem;
+  --dialog-backdrop: rgb(39 53 47 / 40%);
   --shadow: 0 4px 18px rgb(35 50 40 / 9%);
   --transition: 160ms ease-out;
 }

@@ -2,12 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { m } from '#lib/paraglide/messages.js';
 import sceneData from '../../../MIA02_13_00S-3D-model/space-model/scene.json';
 import type { Scene } from '../model-types.js';
-import { applyOperations, createLight, createObject, createProject, MAX_OPERATIONS } from '../project.js';
+import { applyOperations, createImportedObject, createLight, createObject, createProject, MAX_OPERATIONS } from '../project.js';
 import { MAX_LIGHTS } from '../lights.js';
+import type { ModelAsset } from '../props/types.js';
 import { SCENE_TOOLS, SceneTools } from './scene-tools.js';
 import { runDesignTurn } from './codex.js';
 
 const source = sceneData as unknown as Scene;
+const asset: ModelAsset = {
+	id: `asset-${'a'.repeat(64)}`, name: 'Revit chair', sourceName: 'furniture.fbx',
+	dimensions: [0.6, 0.85, 0.6], triangleCount: 64, partCount: 2
+};
 
 describe('agent scene transaction', () => {
 	test('stages several tool calls as one revision without touching the input', () => {
@@ -221,5 +226,82 @@ describe('agent scene transaction', () => {
 		expect(schema).toContain('"pattern":"^light-');
 		expect(schema).toContain('"maximum":10000');
 		expect(schema).toContain('"minProperties":1');
+	});
+
+	test('exposes registered metadata and stages imported instances through existing operations', () => {
+		const initial = createProject(source);
+		const project = applyOperations(source, initial, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset }] });
+		const object = createImportedObject(source, '011', asset, 'ai');
+		const tools = new SceneTools(source, project, '011', object.id);
+		const selection = tools.call('getSelection', {}) as { assets: readonly ModelAsset[]; expectedRevision: number };
+		expect(selection.assets).toEqual([asset]);
+		expect(selection.expectedRevision).toBe(project.revision);
+		tools.call('applySceneChanges', { expectedRevision: project.revision, operations: [{ type: 'addObject', object }] });
+		expect(tools.call('getObject', { id: object.id })).toMatchObject({ ...object, material: null, materialOverride: null, permissions: { geometryLocked: false, materialEditable: true } });
+		tools.call('applySceneChanges', { expectedRevision: project.revision, operations: [
+			{ type: 'moveObject', id: object.id, position: [-15, 0, 1] },
+			{ type: 'rotateObject', id: object.id, rotationY: Math.PI / 2 },
+			{ type: 'resizeObject', id: object.id, dimensions: [0.8, 1, 0.8] },
+			{ type: 'setMaterial', id: object.id, color: '#123456' }
+		] });
+		const changed = applyOperations(source, project, { expectedRevision: project.revision, operations: tools.finish() });
+		expect(changed.assets).toEqual([asset]);
+		expect(changed.objects.at(-1)).toMatchObject({ assetId: asset.id, origin: 'ai', position: [-15, 0, 1], rotationY: Math.PI / 2, dimensions: [0.8, 1, 0.8], color: '#123456' });
+		expect(changed.materialOverrides[object.id]).toMatchObject({ finish: 'paint', color: '#123456' });
+		expect(JSON.stringify(tools.call('getSelection', {}))).not.toContain('assetData');
+		expect(changed.objects.at(-1)).not.toHaveProperty('source');
+	});
+
+	test('rejects AI asset registration and cancels preceding staged furniture edits', () => {
+		const project = createProject(source);
+		const tools = new SceneTools(source, project, '011');
+		tools.call('applySceneChanges', { expectedRevision: 0, operations: [{ type: 'setMaterial', id: project.objects[0]!.id, color: '#123456' }] });
+		expect(() => tools.call('applySceneChanges', { expectedRevision: 0, operations: [{ type: 'registerAsset', asset }] })).toThrow();
+		expect(() => tools.finish()).toThrow();
+		expect(project.assets).toEqual([]);
+		expect(project.objects[0]!.color).not.toBe('#123456');
+	});
+
+	test('accepts imported selection metadata at chat validation without model data', async () => {
+		const initial = createProject(source);
+		const object = createImportedObject(source, '011', asset);
+		const project = applyOperations(source, initial, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset }, { type: 'addObject', object }] });
+		const request = { message: 'Move this imported chair', project, selectedRoomCode: '011', selectedObjectId: object.id, model: 1 };
+		// Stop after project and selection checks, before starting App Server.
+		await expect(runDesignTurn(source, request)).rejects.toThrow(m.err_invalid_model());
+		await expect(runDesignTurn(source, { ...request, project: { ...project, assetData: { [asset.id]: 'mesh payload' } } })).rejects.toThrow();
+		await expect(runDesignTurn(source, { ...request, project: { ...project, assets: [] } })).rejects.toThrow();
+	});
+
+	test('rejects unknown assets, forged origins and geometry fields without partial imported changes', () => {
+		const initial = createProject(source);
+		const project = applyOperations(source, initial, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset }] });
+		const object = createImportedObject(source, '011', asset, 'ai');
+		for (const invalid of [
+			{ ...object, assetId: `asset-${'b'.repeat(64)}` }, { ...object, assetId: '../chair.fbx' },
+			{ ...object, origin: 'user' }, { ...object, source: { handles: ['forged'] } },
+			{ ...object, geometry: { positions: [0, 0, 0] } }
+		]) {
+			const tools = new SceneTools(source, project, '011');
+			tools.call('applySceneChanges', { expectedRevision: project.revision, operations: [{ type: 'setLighting', daylight: 0 }] });
+			expect(() => tools.call('applySceneChanges', { expectedRevision: project.revision, operations: [{ type: 'addObject', object: invalid }] })).toThrow();
+			expect(() => tools.finish()).toThrow();
+		}
+		const tools = new SceneTools(source, project, '011');
+		tools.call('applySceneChanges', { expectedRevision: project.revision, operations: [{ type: 'addObject', object }] });
+		expect(() => tools.call('applySceneChanges', { expectedRevision: project.revision + 1, operations: [{ type: 'removeObject', id: object.id }] })).toThrow();
+		expect(() => tools.finish()).toThrow();
+		expect(project.lighting.daylight).toBe(1);
+		expect(project.objects.find((entry) => entry.id === object.id)).toBeUndefined();
+	});
+
+	test('advertises imported instances with required asset IDs and no asset-writing tool', () => {
+		expect(SCENE_TOOLS).toHaveLength(5);
+		const tool = SCENE_TOOLS.find((entry) => entry.name === 'applySceneChanges')!;
+		const schema = JSON.stringify(tool.inputSchema);
+		expect(schema).toContain('"const":"imported"');
+		expect(schema).toContain('"pattern":"^asset-');
+		expect(schema).toContain('"assetId"');
+		expect(schema).not.toContain('registerAsset');
 	});
 });

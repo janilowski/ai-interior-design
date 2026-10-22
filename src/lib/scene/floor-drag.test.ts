@@ -44,6 +44,18 @@ describe('manual floor placement', () => {
     expect(new FloorDragArea(source, 'room-011').position(object, object.position[0], object.position[2])).toBeNull();
   });
 
+  test('grounds an imported chair and checks its scaled, rotated footprint', () => {
+    const chair: DesignObject = {
+      ...bench, kind: 'imported', assetId: `asset-${'a'.repeat(64)}`,
+      dimensions: [0.67326, 0.889017, 0.640308], position: [0, 2, 0]
+    };
+    const area = new FloorDragArea(floorSource(), 'test');
+    expect(area.position(chair, 3.6, 0)).toEqual([3.6, 0, 0]);
+    expect(area.position(chair, 3.7, 0)).toBeNull();
+    expect(area.position({ ...chair, dimensions: [2, 0.889017, 0.640308] }, 3.6, 0)).toBeNull();
+    expect(area.position({ ...chair, dimensions: [2, 0.889017, 0.640308], rotationY: Math.PI / 2 }, 3.6, 0)).toEqual([3.6, 0, 0]);
+  });
+
   test('preserves the supplied room 011 floor holes', () => {
     const object = { ...createProject(source).objects[0]!, dimensions: [0.05, 0.45, 0.05] as const };
     const area = new FloorDragArea(source, '011');

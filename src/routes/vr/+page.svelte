@@ -10,7 +10,9 @@
   import WarningCircle from '~icons/ph/warning-circle';
   import Viewport from '#lib/components/Viewport.svelte';
   import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
-  import { createProject, loadProject, parseProject, type Project } from '#lib/project.js';
+  import { createProject, type Project } from '#lib/project.js';
+  import { loadProjectFile, parseProjectFile } from '#lib/project-file.js';
+  import { MAX_PROJECT_FILE_BYTES, type AssetMeshes } from '#lib/props/types.js';
   import { vrStatusLabel } from '#lib/labels.js';
   import { m } from '#lib/paraglide/messages.js';
   import type { VrActions, VrStatus } from '#lib/scene/vr.js';
@@ -18,8 +20,9 @@
 
   let { data }: { data: PageData } = $props();
   const source = untrack(() => data.source);
-  const MAX_IMPORT_BYTES = 1_000_000;
   let project = $state.raw<Project>(createProject(source));
+  let assetMeshes = $state.raw<AssetMeshes>({});
+  let importing = $state(false);
   let ready = $state(false);
   let error = $state('');
   let openedFile = $state('');
@@ -33,11 +36,16 @@
   const active = $derived(status === 'active' || status === 'entering');
 
   onMount(() => {
+    let disposed = false;
     // Read the same-origin arrangement without rewriting it or its undo history.
-    const loaded = loadProject(source, localStorage);
-    project = loaded.project;
-    error = loaded.error ?? '';
-    ready = true;
+    void loadProjectFile(source, localStorage).then((loaded) => {
+      if (disposed) { return; }
+      project = loaded.project;
+      assetMeshes = loaded.meshes;
+      error = loaded.error ?? '';
+      ready = true;
+    });
+    return () => { disposed = true; };
   });
 
   function view(type: typeof command.type) {
@@ -48,18 +56,21 @@
   async function importProject(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file || active) { return; }
+    if (!file || active || importing) { return; }
+    importing = true;
     try {
-      if (file.size > MAX_IMPORT_BYTES) { throw new Error(m.ui_import_too_large()); }
-      const imported = parseProject(source, JSON.parse(await file.text()));
+      if (file.size > MAX_PROJECT_FILE_BYTES) { throw new Error(m.ui_import_too_large()); }
+      const imported = await parseProjectFile(source, JSON.parse(await file.text()));
       if (active) { return; }
-      project = imported;
+      assetMeshes = imported.meshes;
+      project = imported.project;
       openedFile = file.name;
       error = '';
       view('room');
     } catch (reason) {
       error = reason instanceof Error ? reason.message : m.ui_import_invalid();
     } finally {
+      importing = false;
       input.value = '';
     }
   }
@@ -72,13 +83,13 @@
     <a href="/vr" class="brand" aria-label={m.vr_viewer()}><Cube /><span>atelier<span class="brand-dot">.</span></span></a>
     <h1>{m.vr_viewer()}</h1>
     <label class="vr-room"><span class="visually-hidden">{m.ui_spaces()}</span><select class="select-field" aria-label={m.ui_spaces()} value={roomCode} disabled={active} onchange={(event) => { roomCode = event.currentTarget.value; view('room'); }}>{#each source.rooms as room}<option value={room.sourceCode}>{room.sourceCode} · {room.sourceCode === '011' ? m.ui_main_hall() : m.ui_room_name({ code: room.sourceCode })}{room.flatStairPlaceholder ? m.ui_stairs_excluded() : ''}</option>{/each}</select></label>
-    <LanguageSwitcher disabled={active} />
-    <button class="button" disabled={!ready || active} onclick={() => fileInput.click()}><UploadSimple /><span>{m.vr_import()}</span></button>
+    <LanguageSwitcher disabled={active || importing} />
+    <button class="button" disabled={!ready || active || importing} onclick={() => fileInput.click()}><UploadSimple /><span>{m.vr_import()}</span></button>
     <input bind:this={fileInput} class="visually-hidden" type="file" accept="application/json,.json" aria-label={m.ui_import_json()} onchange={importProject} />
-    <button class="button vr-enter" aria-label={status === 'active' ? m.vr_exit() : m.vr_enter()} title={vrStatusLabel(status)} disabled={!ready || !actions || (status !== 'ready' && status !== 'active')} onclick={() => { if (status === 'active') { void actions?.exit(); } else { error = ''; void actions?.enter(); } }}><VirtualReality />{status === 'active' ? m.vr_exit() : m.vr_enter()}</button>
+    <button class="button vr-enter" aria-label={status === 'active' ? m.vr_exit() : m.vr_enter()} title={vrStatusLabel(status)} disabled={!ready || importing || !actions || (status !== 'ready' && status !== 'active')} onclick={() => { if (status === 'active') { void actions?.exit(); } else { error = ''; void actions?.enter(); } }}><VirtualReality />{status === 'active' ? m.vr_exit() : m.vr_enter()}</button>
   </header>
   <section class="vr-canvas" aria-label={m.vr_viewer()}>
-    <Viewport {source} {project} selectedId={null} {roomCode} {showCeilings} {command} renderQuality="economy" onselect={() => {}} onvrready={(value) => actions = value} onvrstatus={(value) => status = value} onerror={(message) => error = message} onmodechange={(value) => walking = value} />
+    <Viewport {source} {project} {assetMeshes} selectedId={null} {roomCode} {showCeilings} {command} renderQuality="economy" onselect={() => {}} onvrready={(value) => actions = value} onvrstatus={(value) => status = value} onerror={(message) => error = message} onmodechange={(value) => walking = value} />
     <div class="view-tools" aria-label={m.ui_camera()}>
       <button class="icon-button" disabled={active} aria-label={m.ui_home_view()} title={m.ui_home_view()} onclick={() => view('home')}><House /></button>
       <button class="icon-button" disabled={active} aria-label={m.ui_top_view()} title={m.ui_top_view()} onclick={() => view('top')}><SquaresFour /></button>

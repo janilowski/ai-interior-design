@@ -3,6 +3,7 @@ import { defaultDesignMaterial, defaultSurfaceMaterial, MATERIAL_FINISHES, MAX_B
 import type { Scene, SceneObject } from '../model-types.js';
 import { applyOperations, MAX_OPERATIONS, type DesignObject, type Operation, type Project } from '../project.js';
 import { LIGHT_KINDS, MAX_LIGHT_ANGLE, MAX_LIGHT_POWER, MAX_LIGHT_RANGE, MAX_LIGHTS, MIN_LIGHT_ANGLE, MIN_LIGHT_RANGE, type DesignLight } from '../lights.js';
+import { ASSET_ID } from '../props/types.js';
 
 const VECTOR_SCHEMA = { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 };
 const ID_SCHEMA = { type: 'string', pattern: '^design-[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$' };
@@ -45,12 +46,22 @@ const OBJECT_SCHEMA = {
 	}
 };
 
+const IMPORTED_OBJECT_SCHEMA = {
+	...OBJECT_SCHEMA,
+	required: [...OBJECT_SCHEMA.required, 'assetId'],
+	properties: {
+		...OBJECT_SCHEMA.properties,
+		kind: { type: 'string', const: 'imported' },
+		assetId: { type: 'string', pattern: ASSET_ID.source }
+	}
+};
+
 const OPERATION_SCHEMAS = [
 	{ type: 'object', additionalProperties: false, required: ['type', 'light'], properties: { type: { const: 'addLight' }, light: LIGHT_SCHEMA } },
 	{ type: 'object', additionalProperties: false, required: ['type', 'id', 'patch'], properties: { type: { const: 'updateLight' }, id: LIGHT_ID_SCHEMA, patch: { type: 'object', additionalProperties: false, minProperties: 1, properties: LIGHT_PATCH_PROPERTIES } } },
 	{ type: 'object', additionalProperties: false, required: ['type', 'id'], properties: { type: { const: 'removeLight' }, id: LIGHT_ID_SCHEMA } },
 	{ type: 'object', additionalProperties: false, required: ['type', 'daylight'], properties: { type: { const: 'setLighting' }, daylight: { type: 'number', minimum: 0, maximum: 1 } } },
-	{ type: 'object', additionalProperties: false, required: ['type', 'object'], properties: { type: { const: 'addObject' }, object: OBJECT_SCHEMA } },
+	{ type: 'object', additionalProperties: false, required: ['type', 'object'], properties: { type: { const: 'addObject' }, object: { anyOf: [OBJECT_SCHEMA, IMPORTED_OBJECT_SCHEMA] } } },
 	...([
 		['moveObject', 'position', VECTOR_SCHEMA],
 		['rotateObject', 'rotationY', { type: 'number' }],
@@ -71,10 +82,10 @@ const OPERATION_SCHEMAS = [
 // These are the only tools made available to the design agent.
 export const SCENE_TOOLS = [
 	{ type: 'function', name: 'listRooms', description: 'Read room catalogue. sourceCode is used in object roomCode; catalogue id is different.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
-	{ type: 'function', name: 'getSelection', description: 'Read selected room and object, staged furniture, lights, daylight and surface materials, permissions, limits and original project revision.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
+	{ type: 'function', name: 'getSelection', description: 'Read selected room and object, staged furniture, registered model asset metadata, lights, daylight and surface materials, permissions, limits and original project revision. Assets provide IDs and native dimensions in metres; geometry data is unavailable.', inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
 	{ type: 'function', name: 'inspectRoom', description: 'Read room polygon in metres in XZ, architecture, editable furniture and lights. Defaults to selected room. Filter category walls for exact wall IDs and current materials. Inspect before arranging furniture or lights.', inputSchema: { type: 'object', properties: { roomCode: { type: 'string' }, category: { type: 'string', enum: CATEGORIES } }, additionalProperties: false } },
 	{ type: 'function', name: 'getObject', description: 'Read exact object or light ID, permissions and effective material. Source architecture geometry is locked; architecture and furniture surfaces are editable through setSurfaceMaterial. Lights are edited through updateLight.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false } },
-	{ type: 'function', name: 'applySceneChanges', description: 'Stage an atomic transaction. expectedRevision is the original revision on every call this turn. All calls commit as one undo action; any invalid call cancels the entire turn. New furniture requires origin ai and design- IDs. New lights require origin ai and light- IDs; at most 8 lights per project. addLight, updateLight (nonempty patch, no id/origin changes) and removeLight edit ceiling, spot or point lights. Light position and target are actual emitter/aim points in metres; power is lumens, range metres, angle radians. setLighting changes daylight from 0 to 1. setMaterial changes furniture color. setSurfaceMaterial changes architecture or furniture appearance, using exact IDs and a finish, color, roughness, textureScale in metres, and bumpStrength from 0 (flat) to 2 (strong); material null restores the original. Furniture surfaces exclude glass and metal frames. Architecture position, shape, dimensions, rotation and existence remain locked.', inputSchema: { type: 'object', additionalProperties: false, required: ['expectedRevision', 'operations'], properties: { expectedRevision: { type: 'integer', minimum: 0 }, operations: { type: 'array', minItems: 1, maxItems: MAX_OPERATIONS, items: { anyOf: OPERATION_SCHEMAS } } } } }
+	{ type: 'function', name: 'applySceneChanges', description: 'Stage an atomic transaction. expectedRevision is the original revision on every call this turn. All calls commit as one undo action; any invalid call cancels the entire turn. New furniture requires origin ai and design- IDs. addObject with kind imported requires an existing assetId from getSelection.assets; use its dimensions for native size and color #ffffff to preserve the original palette. Assets cannot be registered or changed by these tools. New lights require origin ai and light- IDs; at most 8 lights per project. addLight, updateLight (nonempty patch, no id/origin changes) and removeLight edit ceiling, spot or point lights. Light position and target are actual emitter/aim points in metres; power is lumens, range metres, angle radians. setLighting changes daylight from 0 to 1. setMaterial changes furniture color. setSurfaceMaterial changes architecture or furniture appearance, using exact IDs and a finish, color, roughness, textureScale in metres, and bumpStrength from 0 (flat) to 2 (strong); material null restores the original. Furniture surface overrides preserve glass and metal parts. Architecture position, shape, dimensions, rotation and existence remain locked.', inputSchema: { type: 'object', additionalProperties: false, required: ['expectedRevision', 'operations'], properties: { expectedRevision: { type: 'integer', minimum: 0 }, operations: { type: 'array', minItems: 1, maxItems: MAX_OPERATIONS, items: { anyOf: OPERATION_SCHEMAS } } } } }
 ];
 
 export class SceneTools {
@@ -113,6 +124,7 @@ export class SceneTools {
 					selectedObjectId: this.selectedObjectId ?? null,
 					selectedObject: selectedOriginal ? this.describeSourceObject(selectedOriginal) : selectedDesign ? this.describeDesignObject(selectedDesign) : selectedLight ? this.describeLight(selectedLight) : null,
 					editableObjects,
+					assets: this.draft.assets,
 					lights: this.draft.lights.filter((light) => light.roomCode === this.selectedRoomCode).map((light) => this.describeLight(light)),
 					lighting: this.draft.lighting,
 					lightLimits: { maximum: MAX_LIGHTS, remaining: MAX_LIGHTS - this.draft.lights.length, maximumPower: MAX_LIGHT_POWER, minimumRange: MIN_LIGHT_RANGE, maximumRange: MAX_LIGHT_RANGE, minimumAngle: MIN_LIGHT_ANGLE, maximumAngle: MAX_LIGHT_ANGLE },
@@ -166,6 +178,9 @@ export class SceneTools {
 				throw new Error(m.err_tool_revision());
 			}
 			for (const operation of args.operations) {
+				if (operation?.type === 'registerAsset') {
+					throw new Error('Model assets can only be registered through local import.');
+				}
 				if ((operation?.type === 'addObject' && operation.object?.origin !== 'ai') || (operation?.type === 'addLight' && operation.light?.origin !== 'ai')) {
 					throw new Error(m.err_ai_origin());
 				}
@@ -204,7 +219,7 @@ export class SceneTools {
 	private describeDesignObject(object: DesignObject) {
 		return {
 			...object, permissions: { geometryLocked: false, materialEditable: true },
-			material: this.draft.materialOverrides[object.id] ?? defaultDesignMaterial(object),
+			material: this.draft.materialOverrides[object.id] ?? (object.kind === 'imported' ? null : defaultDesignMaterial(object)),
 			materialOverride: this.draft.materialOverrides[object.id] ?? null
 		};
 	}

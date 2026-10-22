@@ -4,6 +4,7 @@
   import { AgXToneMapping, PCFShadowMap } from 'three';
   import type { Scene } from '#lib/model-types.js';
   import type { OperationBatch, Project } from '#lib/project.js';
+  import type { AssetMeshes } from '#lib/props/types.js';
   import type { RenderQuality } from '#lib/scene/lighting.js';
   import { m } from '#lib/paraglide/messages.js';
   import SceneView from './Scene.svelte';
@@ -26,6 +27,7 @@
     canEdit?: boolean;
     onedit?: (batch: OperationBatch) => boolean;
     ondragchange?: (active: boolean) => void;
+    assetMeshes?: AssetMeshes;
   }
 
   let props: Props = $props();

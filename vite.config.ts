@@ -19,6 +19,10 @@ export default defineConfig({
     Icons({ compiler: 'svelte' }),
     paraglideVitePlugin({ project: './project.inlang' })
   ],
+  // Worker-only loaders must be discovered before a file import starts.
+  optimizeDeps: {
+    include: ['three/addons/loaders/MTLLoader.js', 'three/addons/loaders/OBJLoader.js', 'three/addons/utils/BufferGeometryUtils.js']
+  },
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true }
 });

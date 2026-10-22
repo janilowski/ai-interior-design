@@ -34,6 +34,7 @@ export function kindLabel(kind: ObjectKind): string {
 		case 'pedestal': return m.label_pedestal();
 		case 'panel': return m.label_panel();
 		case 'bench': return m.label_bench();
+		case 'imported': return m.prop_imported();
 	}
 }
 
@@ -67,6 +68,7 @@ export function finishLabel(finish: MaterialFinish): string {
 /** Translate built-in display names without changing CAD data or saved user names. */
 export function objectLabel(object: DesignObject | SceneObject): string {
 	if ('kind' in object) {
+		if (object.kind === 'imported') { return object.name; }
 		if (object.name === OBJECT_NAMES[object.kind]) {
 			return kindLabel(object.kind);
 		}

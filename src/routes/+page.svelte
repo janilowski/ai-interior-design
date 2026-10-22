@@ -30,6 +30,11 @@
   import SurfaceEditor from '#lib/components/SurfaceEditor.svelte';
   import LanguageSwitcher from '#lib/components/LanguageSwitcher.svelte';
   import LightEditor from '#lib/components/LightEditor.svelte';
+  import PropLibrary from '#lib/components/PropLibrary.svelte';
+  import { loadProjectFile, parseProjectFile, saveProjectFile, serializeProjectFile } from '#lib/project-file.js';
+  import { MAX_PROJECT_FILE_BYTES, MAX_SESSION_ASSET_DATA_CHARS, type AssetData, type AssetMeshes } from '#lib/props/types.js';
+  import type { PropPreview } from '#lib/props/client.js';
+  import { preparePropPlacement } from '#lib/props/placement.js';
   import { m } from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { categoryLabel, kindLabel, objectLabel, lightKindLabel, lightLabel, vrStatusLabel } from '#lib/labels.js';
@@ -38,15 +43,14 @@
   import { defaultDesignMaterial, defaultSurfaceMaterial } from '#lib/materials.js';
   import { DEFAULT_VIEW_PREFERENCES, loadViewPreferences, saveViewPreferences, type ViewPreferences } from '#lib/view-preferences.js';
   import {
-    createProject, createObject, createLight, ProjectHistory, loadProject, saveProject,
-    parseProject, serializeProject,
-    type Project, type Operation, type ObjectKind
+    createProject, createObject, createLight, ProjectHistory,
+    type Project, type Operation, type PrimitiveObjectKind
   } from '#lib/project.js';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
   const source = untrack(() => data.source);
-  const kinds: { id: ObjectKind; label: string; short: string }[] = [
+  const kinds: { id: PrimitiveObjectKind; label: string; short: string }[] = [
     { id: 'showcase', label: kindLabel('showcase'), short: m.ui_showcase_description() },
     { id: 'pedestal', label: kindLabel('pedestal'), short: m.ui_pedestal_description() },
     { id: 'panel', label: kindLabel('panel'), short: m.ui_panel_description() },
@@ -54,6 +58,8 @@
   ];
 
   let project = $state.raw<Project>(createProject(source));
+  let assetData = $state.raw<AssetData>({});
+  let assetMeshes = $state.raw<AssetMeshes>({});
   let history: ProjectHistory;
   let ready = $state(false);
   let selectedId = $state<string | null>('design-demo-1');
@@ -81,7 +87,9 @@
   const vrBusy = $derived(vrStatus === 'active' || vrStatus === 'entering');
   let agentBusy = $state(false);
   let dragBusy = $state(false);
-  const busy = $derived(agentBusy || vrBusy || dragBusy);
+  let propsOpen = $state(false);
+  let importBusy = $state(false);
+  const busy = $derived(agentBusy || vrBusy || dragBusy || propsOpen || importBusy);
   let agentChecked = $state(false);
   let agentAvailable = $state(false);
   let agentMessage = $state<string>(m.ui_codex_checking());
@@ -106,21 +114,25 @@
   ].filter((item) => `${item.name} ${item.id}`.toLocaleLowerCase(getLocale()).includes(query.toLocaleLowerCase(getLocale()))));
 
   onMount(() => {
+    let disposed = false;
     const view = loadViewPreferences(localStorage, matchMedia('(max-width: 1000px)').matches ? 'compact' : 'desktop');
     preferences = view.preferences;
     if (view.error) { error = view.error; }
-    const loaded = loadProject(source, localStorage);
-    project = loaded.project;
-    history = new ProjectHistory(source, project);
-    selectedId = project.objects.find((item) => item.roomCode === '011')?.id ?? null;
-    ready = true;
-    if (loaded.error) {
-      error = loaded.error;
-      saveMessage = m.ui_project_not_saved();
-    } else {
-      persist();
-    }
-    void checkAgent();
+    void loadProjectFile(source, localStorage).then((loaded) => {
+      if (disposed) { return; }
+      project = loaded.project;
+      assetData = loaded.assetData;
+      assetMeshes = loaded.meshes;
+      history = new ProjectHistory(source, project);
+      selectedId = project.objects.find((item) => item.roomCode === '011')?.id ?? null;
+      ready = true;
+      if (loaded.error) {
+        error = loaded.error;
+        saveMessage = m.ui_project_not_saved();
+      } else { persist(); }
+      void checkAgent();
+    });
+    return () => { disposed = true; };
   });
 
   function updateView(patch: Partial<ViewPreferences>) {
@@ -146,7 +158,11 @@
   }
 
   function persist() {
-    const result = saveProject(localStorage, project);
+    // Retain data needed by undo/redo, not abandoned imported libraries.
+    const retained = history.referencedAssetIds;
+    assetData = Object.freeze(Object.fromEntries(Object.entries(assetData).filter(([id]) => retained.has(id))));
+    assetMeshes = Object.freeze(Object.fromEntries(Object.entries(assetMeshes).filter(([id]) => retained.has(id))));
+    const result = saveProjectFile(localStorage, project, assetData);
     projectSaved = result.ok;
     saveMessage = result.ok ? m.ui_project_saved() : m.ui_project_save_failed();
     if (!result.ok) {
@@ -208,7 +224,7 @@
     }
   }
 
-  function add(kind: ObjectKind) {
+  function add(kind: PrimitiveObjectKind) {
     try {
       const object = createObject(source, roomCode, kind);
       apply([{ type: 'addObject', object }]);
@@ -217,6 +233,27 @@
       query = '';
     } catch (cause) {
       error = cause instanceof Error ? cause.message : m.ui_object_add_failed();
+    }
+  }
+
+  function addProp(assetId: string, preview: PropPreview | null): boolean {
+    if (!ready || agentBusy || vrBusy || dragBusy || importBusy) { return false; }
+    try {
+      const prepared = preparePropPlacement(source, project, { assetId, roomCode, preview: preview?.result ?? null, assetData });
+      const next = history.apply(prepared.batch);
+      assetData = prepared.assetData;
+      assetMeshes = Object.freeze({ ...assetMeshes, ...preview?.meshes });
+      project = next;
+      selectedId = prepared.object.id;
+      leftTab = 'objects';
+      query = '';
+      error = '';
+      persist();
+      view('focus');
+      return true;
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : m.ui_object_add_failed();
+      return false;
     }
   }
 
@@ -281,7 +318,10 @@
   }
 
   function exportProject() {
-    const url = URL.createObjectURL(new Blob([serializeProject(project)], { type: 'application/json' }));
+    let text: string;
+    try { text = serializeProjectFile(project, assetData); }
+    catch (cause) { error = cause instanceof Error ? cause.message : m.ui_import_invalid(); return; }
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = `mia02-13-aranzacja-r${project.revision}.json`;
@@ -293,16 +333,25 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     if (!file || busy) { return; }
+    const expectedRevision = project.revision;
+    importBusy = true;
     try {
-      if (file.size > 1_000_000) { throw new Error(m.ui_import_too_large()); }
-      const imported = parseProject(source, JSON.parse(await file.text()));
-      if (busy) { throw new Error(m.ui_import_wait_for_codex()); }
-      project = history.replace(imported);
+      if (file.size > MAX_PROJECT_FILE_BYTES) { throw new Error(m.ui_import_too_large()); }
+      const imported = await parseProjectFile(source, JSON.parse(await file.text()));
+      if (agentBusy || vrBusy || dragBusy || project.revision !== expectedRevision) { throw new Error(m.ui_import_wait_for_codex()); }
+      const nextData = { ...assetData, ...imported.assetData };
+      if (Object.values(nextData).reduce((sum, data) => sum + data.length, 0) > MAX_SESSION_ASSET_DATA_CHARS) { throw new Error(m.prop_cache_full()); }
+      const next = history.replace(imported.project);
+      assetData = Object.freeze(nextData);
+      assetMeshes = Object.freeze({ ...assetMeshes, ...imported.meshes });
+      project = next;
       selectedId = project.objects[0]?.id ?? null;
       error = '';
       persist();
     } catch (cause) {
       error = cause instanceof Error ? cause.message : m.ui_import_invalid();
+    } finally {
+      importBusy = false;
     }
     input.value = '';
   }
@@ -365,7 +414,7 @@
   }
 
   function keydown(event: KeyboardEvent) {
-    if (dragBusy) { return; }
+    if (dragBusy || propsOpen || importBusy) { return; }
     if (event.target instanceof HTMLElement && (event.target.matches('input,textarea,select') || event.target.isContentEditable)) { return; }
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.key.toLowerCase() === 'z') { event.preventDefault(); travel(event.shiftKey ? 'redo' : 'undo'); return; }
@@ -437,9 +486,11 @@
 
     <main class="studio">
       <div class="scene-heading"><div class="scene-title"><button class="icon-button navigator-toggle" aria-label={showNavigator ? m.ui_hide_spaces() : m.ui_show_spaces()} title={m.ui_spaces_objects()} aria-expanded={showNavigator} aria-controls="navigator-panel" onclick={() => updateView({ navigatorOpen: !preferences.navigatorOpen })}><SquaresFour /></button><span>{roomCode === '011' ? m.ui_main_hall() : m.ui_room_name({ code: roomCode })}</span><span class="scene-area">{roomCode} · {room.netAreaM2.toLocaleString(getLocale(), { maximumFractionDigits: 1 })} m²</span></div><div class="header-actions"><button class="icon-button" data-focus-toggle aria-label={m.ui_focus_mode()} title={m.ui_focus_shortcut()} aria-pressed={focusMode} onclick={toggleFocus}><FrameCorners /></button><button class="icon-button inspector-toggle" aria-label={showInspector ? m.ui_hide_inspector() : m.ui_show_inspector()} title={m.ui_properties_assistant()} aria-expanded={showInspector} aria-controls="inspector-panel" onclick={() => updateView({ inspectorOpen: !preferences.inspectorOpen })}><Stack /></button></div></div>
-      <div class="scene-toolbar" aria-label={m.ui_furnishing_tools()}><span class="toolbar-label">{m.ui_add()}</span>{#each kinds as kind}<button class="add-button" disabled={!ready || busy || walking} title={kind.short} onclick={() => add(kind.id)}><Plus /><span>{kind.label}</span></button>{/each}<label class="light-add"><Lightbulb /><span class="visually-hidden">{m.light_add()}</span><select class="select-field" aria-label={m.light_add()} disabled={!ready || busy || walking || project.lights.length >= MAX_LIGHTS} value="" onchange={(event) => { const kind = LIGHT_KINDS.find((item) => item === event.currentTarget.value); if (kind) { addLight(kind); } event.currentTarget.value = ''; }}><option value="" disabled>{m.light_add()}</option>{#each LIGHT_KINDS as kind}<option value={kind}>{lightKindLabel(kind)}</option>{/each}</select></label></div>
+      <div class="scene-toolbar" aria-label={m.ui_furnishing_tools()}><span class="toolbar-label">{m.ui_add()}</span>{#each kinds as kind}<button class="add-button" disabled={!ready || busy || walking} title={kind.short} onclick={() => add(kind.id)}><Plus /><span>{kind.label}</span></button>{/each}
+        <button class="add-button" disabled={!ready || busy || walking} onclick={() => { error = ''; propsOpen = true; }}><Cube /><span>{m.prop_library()}</span></button>
+        <label class="light-add"><Lightbulb /><span class="visually-hidden">{m.light_add()}</span><select class="select-field" aria-label={m.light_add()} disabled={!ready || busy || walking || project.lights.length >= MAX_LIGHTS} value="" onchange={(event) => { const kind = LIGHT_KINDS.find((item) => item === event.currentTarget.value); if (kind) { addLight(kind); } event.currentTarget.value = ''; }}><option value="" disabled>{m.light_add()}</option>{#each LIGHT_KINDS as kind}<option value={kind}>{lightKindLabel(kind)}</option>{/each}</select></label></div>
       <div class="viewport-area">
-        <Viewport {source} {project} {selectedId} {roomCode} {showCeilings} {command} renderQuality={preferences.renderQuality} onselect={selectObject} onroom={(code) => roomCode = code} onerror={(message) => error = message} onmodechange={(value) => walking = value} onvrready={(actions) => vrActions = actions} onvrstatus={(status) => vrStatus = status} canEdit={ready && !agentBusy && !vrBusy} onedit={(batch) => apply([...batch.operations], batch.expectedRevision)} ondragchange={(active) => dragBusy = active} />
+        <Viewport {source} {project} {assetMeshes} {selectedId} {roomCode} {showCeilings} {command} renderQuality={preferences.renderQuality} onselect={selectObject} onroom={(code) => roomCode = code} onerror={(message) => error = message} onmodechange={(value) => walking = value} onvrready={(actions) => vrActions = actions} onvrstatus={(status) => vrStatus = status} canEdit={ready && !agentBusy && !vrBusy && !propsOpen && !importBusy} onedit={(batch) => apply([...batch.operations], batch.expectedRevision)} ondragchange={(active) => dragBusy = active} />
         {#if focusMode}<button class="button focus-return" data-focus-return title={m.ui_show_tools_shortcut()} onclick={toggleFocus}><FrameCorners />{m.ui_show_tools()}</button>{/if}
         <details class="view-settings">
           <summary title={m.ui_view_settings()}><SlidersHorizontal /><span class="visually-hidden">{m.ui_view_settings()}</span></summary>
@@ -507,3 +558,4 @@
     </aside>
   </div>
 </div>
+{#if propsOpen}<PropLibrary {source} {project} {assetMeshes} {roomCode} projectError={error} onclose={() => propsOpen = false} onadd={addProp} />{/if}

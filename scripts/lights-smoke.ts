@@ -62,7 +62,7 @@ try {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   expect((await page.goto(DEMO_URL, { waitUntil: 'domcontentloaded' }))?.ok()).toBe(true);
   await expect(page.getByLabel(pl.light_add, { exact: true })).toBeEnabled();
-  await expect(page.locator('canvas')).toHaveAttribute('aria-label', pl.cmp_canvas_help);
+  await expect(page.locator('canvas')).toHaveAttribute('aria-label', `${pl.cmp_canvas_help} ${pl.cmp_drag_help}`);
   await expect.poll(async () => (await savedProject(page)).lights.length).toBe(0);
   const originalObjects = (await savedProject(page)).objects;
   const addedIds: string[] = [];
@@ -167,7 +167,7 @@ try {
   if (!downloadPath) { throw new Error('The exported JSON download has no path.'); }
   const exported = await Bun.file(downloadPath).text();
   expect(JSON.parse(exported)).toEqual(beforeReload);
-  expect(JSON.parse(exported).version).toBe(3);
+  expect(JSON.parse(exported).version).toBe(4);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByLabel(pl.light_add, { exact: true })).toBeEnabled();
   await expect.poll(() => savedProject(page)).toEqual(beforeReload);

@@ -2,9 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import type { Scene, SceneObject } from './model-types';
 import { defaultSurfaceMaterial, MATERIAL_FINISHES, type SurfaceMaterial } from './materials';
 import { LIGHT_KINDS, MAX_LIGHTS } from './lights';
+import { MAX_ASSETS, MAX_ASSET_CATALOG_TRIANGLES, MAX_ASSET_PARTS, MAX_ASSET_TRIANGLES, MAX_PROP_TRIANGLES, type ModelAsset } from './props/types';
 import {
 	applyOperations,
 	createObject,
+	createImportedObject,
 	createLight,
 	createProject,
 	loadProject,
@@ -172,7 +174,7 @@ describe('project operations', () => {
 			operations: [{ type: 'setSurfaceMaterial', ids: [wall.id], material }]
 		});
 		expect(next).toMatchObject({
-			version: 3,
+			version: 4,
 			revision: 1,
 			materialOverrides: { [wall.id]: { ...material, color: '#aaa090' } }
 		});
@@ -206,7 +208,7 @@ describe('project operations', () => {
 	test('validates source compatibility, room codes, identifiers and provenance during import', () => {
 		const project = createProject(source);
 		for (const invalid of [
-			{ ...project, version: 4 },
+			{ ...project, version: 5 },
 			{ ...project, sourceId: 'another-building' },
 			{ ...project, sourceRevision: source.revision + 1 },
 			{ ...project, revision: 0.5 },
@@ -428,7 +430,7 @@ describe('editable lighting', () => {
 		};
 		const loaded = parseProject(source, legacy);
 		expect(loaded).toEqual({ ...project, revision: 28, materialOverrides: legacy.materialOverrides });
-		expect(loaded.version).toBe(3);
+		expect(loaded.version).toBe(4);
 		expect(loaded.lights).toEqual([]);
 		expect(loaded.lighting).toEqual({ daylight: 1 });
 		expect(() => parseProject(source, { ...legacy, lights: [] })).toThrow();
@@ -706,5 +708,162 @@ describe('surface detail and furniture materials', () => {
 			expect(() => applyOperations(source, project, { expectedRevision: 0, operations })).toThrow();
 			expect(serializeProject(project)).toBe(before);
 		}
+	});
+});
+
+describe('imported model assets', () => {
+	const asset: ModelAsset = {
+		id: `asset-${'a'.repeat(64)}`, name: 'Revit chair', sourceName: 'furniture.fbx',
+		dimensions: [0.6, 0.85, 0.6], triangleCount: 64, partCount: 2
+	};
+
+	test('migrates exact v3 metadata without changing existing furniture or lighting', () => {
+		const project = createProject(source);
+		const legacy = {
+			version: 3, sourceId: project.sourceId, sourceRevision: project.sourceRevision,
+			revision: 27, objects: project.objects, materialOverrides: project.materialOverrides,
+			lights: project.lights, lighting: project.lighting
+		};
+		expect(project).toMatchObject({ version: 4, assets: [] });
+		expect(parseProject(source, legacy)).toEqual({ ...project, revision: 27 });
+		expect(() => parseProject(source, { ...legacy, assets: [] })).toThrow();
+	});
+
+	test('registers a model and its first instance as one reversible transaction', () => {
+		const project = createProject(source);
+		const object: DesignObject = {
+			...createObject(source, '011', 'pedestal'), kind: 'imported', assetId: asset.id,
+			name: asset.name, dimensions: asset.dimensions, color: '#ffffff'
+		};
+		const history = new ProjectHistory(source, project);
+		const next = history.apply({ expectedRevision: 0, operations: [{ type: 'registerAsset', asset }, { type: 'addObject', object }] });
+		expect(next).toMatchObject({ version: 4, revision: 1, assets: [asset] });
+		expect(next.objects.at(-1)).toEqual(object);
+		expect(next.materialOverrides[object.id]).toBeUndefined();
+		expect(history.undo()).toEqual({ ...project, revision: 2 });
+		expect(history.redo()).toEqual({ ...next, revision: 3 });
+		expect(parseProject(source, JSON.parse(serializeProject(next)))).toEqual(next);
+	});
+
+	test('places normalized assets on the real room floor without source coordinates', () => {
+		const object = createImportedObject(source, '011', asset);
+		expect(object).toMatchObject({ kind: 'imported', assetId: asset.id, name: asset.name, dimensions: asset.dimensions, position: [expect.any(Number), 0, expect.any(Number)], color: '#ffffff', origin: 'user' });
+		expect(object.id).toStartWith('design-');
+		for (const x of [-asset.dimensions[0] / 2, 0, asset.dimensions[0] / 2]) {
+			for (const z of [-asset.dimensions[2] / 2, 0, asset.dimensions[2] / 2]) {
+				expect(pointInRoom(source, '011', object.position[0] + x, object.position[2] + z)).toBe(true);
+			}
+		}
+		expect(createImportedObject(source, '011', asset, 'ai').origin).toBe('ai');
+		expect(() => createImportedObject(source, 'room-011', asset)).toThrow();
+		expect(() => createImportedObject(source, '011', { ...asset, dimensions: [1, 4, 1] })).toThrow();
+		expect(() => createObject(source, '011', 'imported' as never)).toThrow();
+	});
+
+	test('rejects dangling asset references and primitive asset fields', () => {
+		const project = createProject(source);
+		const object = createObject(source, '011', 'pedestal');
+		for (const operations of [
+			[{ type: 'addObject', object: { ...object, kind: 'imported', assetId: asset.id } }],
+			[{ type: 'registerAsset', asset }, { type: 'addObject', object: { ...object, kind: 'imported' } }],
+			[{ type: 'registerAsset', asset }, { type: 'addObject', object: { ...object, assetId: asset.id } }],
+			[{ type: 'registerAsset', asset }, { type: 'registerAsset', asset }],
+			[{ type: 'registerAsset', asset, source: 'forged' }]
+		]) {
+			expect(() => applyOperations(source, project, { expectedRevision: 0, operations })).toThrow();
+		}
+		expect(() => parseProject(source, { ...project, assets: [asset], objects: [{ ...object, kind: 'imported', assetId: `asset-${'b'.repeat(64)}` }] })).toThrow();
+		expect(project).toMatchObject({ assets: [], revision: 0 });
+	});
+
+	test('validates asset fields and finite bounded dimensions and counts', () => {
+		const project = createProject(source);
+		for (const invalid of [
+			{ ...asset, id: 'design-forged' }, { ...asset, id: `asset-${'A'.repeat(64)}` },
+			{ ...asset, name: '' }, { ...asset, name: '\nInjected' }, { ...asset, name: 'a'.repeat(101) },
+			{ ...asset, sourceName: '' }, { ...asset, sourceName: 'a\u0000.fbx' },
+			{ ...asset, dimensions: [0, 1, 1] }, { ...asset, dimensions: [Infinity, 1, 1] },
+			{ ...asset, dimensions: [1, 1] }, { ...asset, dimensions: [21, 1, 1] },
+			{ ...asset, triangleCount: 0 }, { ...asset, triangleCount: NaN }, { ...asset, triangleCount: 1.5 },
+			{ ...asset, triangleCount: MAX_ASSET_TRIANGLES + 1 },
+			{ ...asset, triangleCount: 1, partCount: 2 },
+			{ ...asset, partCount: 0 }, { ...asset, partCount: 1.5 }, { ...asset, partCount: MAX_ASSET_PARTS + 1 },
+			{ ...asset, payload: 'untrusted' }
+		]) {
+			expect(() => parseProject(source, { ...project, assets: [invalid] })).toThrow();
+			expect(() => applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset: invalid }] })).toThrow();
+		}
+		const { sourceName: _missing, ...incomplete } = asset;
+		expect(() => parseProject(source, { ...project, assets: [incomplete] })).toThrow();
+		expect(() => parseProject(source, { ...project, assets: [asset, asset] })).toThrow();
+		expect(() => parseProject(source, { ...project, assets: null })).toThrow();
+	});
+
+	test('enforces catalog and rendered triangle budgets before committing', () => {
+		const project = createProject(source);
+		const assets = Array.from({ length: MAX_ASSETS + 1 }, (_, index) => ({ ...asset, id: `asset-${index.toString(16).padStart(64, '0')}` }));
+		expect(() => parseProject(source, { ...project, assets })).toThrow();
+		const detailed = { ...asset, triangleCount: MAX_ASSET_TRIANGLES };
+		const detailedAssets = Array.from({ length: MAX_ASSET_CATALOG_TRIANGLES / MAX_ASSET_TRIANGLES + 1 }, (_, index) => ({ ...detailed, id: `asset-${index.toString(16).padStart(64, '0')}` }));
+		expect(() => parseProject(source, { ...project, assets: detailedAssets })).toThrow();
+		expect(() => applyOperations(source, project, { expectedRevision: 0, operations: detailedAssets.map((entry) => ({ type: 'registerAsset', asset: entry })) })).toThrow();
+		const object = { ...createObject(source, '011', 'pedestal'), kind: 'imported', assetId: asset.id };
+		const objects = Array.from({ length: MAX_PROP_TRIANGLES / MAX_ASSET_TRIANGLES }, (_, index) => ({ ...object, id: `design-imported-${index}` }));
+		const full = parseProject(source, { ...project, assets: [detailed], objects });
+		expect(full.objects).toHaveLength(objects.length);
+		expect(() => applyOperations(source, full, { expectedRevision: 0, operations: [{ type: 'addObject', object: { ...object, id: 'design-over-budget' } }] })).toThrow();
+		expect(full.revision).toBe(0);
+	});
+
+	test('copies and freezes registered metadata and keeps failures atomic', () => {
+		const project = createProject(source);
+		const dimensions = [...asset.dimensions];
+		const input = { ...asset, dimensions };
+		const next = applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset: input }] });
+		dimensions[0] = 10;
+		input.name = 'Changed';
+		expect(next.assets).toEqual([asset]);
+		expect(Object.isFrozen(next.assets)).toBe(true);
+		expect(Object.isFrozen(next.assets[0])).toBe(true);
+		expect(Object.isFrozen(next.assets[0]!.dimensions)).toBe(true);
+		const history = new ProjectHistory(source, project);
+		expect(() => history.apply({ expectedRevision: 0, operations: [{ type: 'registerAsset', asset }, { type: 'removeObject', id: 'design-missing' }] })).toThrow();
+		expect(history.current).toEqual(project);
+		expect(history.canUndo).toBe(false);
+		expect(() => applyOperations(source, next, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset: { ...asset, id: `asset-${'b'.repeat(64)}` } }] })).toThrow();
+	});
+
+	test('retains assets through current, undo and redo ownership without exposing history', () => {
+		const project = createProject(source);
+		const history = new ProjectHistory(source, project);
+		expect(history.referencedAssetIds).toEqual(new Set());
+		history.apply({ expectedRevision: 0, operations: [{ type: 'registerAsset', asset }] });
+		expect(history.referencedAssetIds).toEqual(new Set([asset.id]));
+		history.undo();
+		expect(history.referencedAssetIds).toEqual(new Set([asset.id]));
+		const other = { ...asset, id: `asset-${'b'.repeat(64)}` };
+		history.apply({ expectedRevision: history.current.revision, operations: [{ type: 'registerAsset', asset: other }] });
+		expect(history.referencedAssetIds).toEqual(new Set([other.id]));
+		history.replace(project);
+		expect(history.referencedAssetIds).toEqual(new Set([other.id]));
+		(history.referencedAssetIds as Set<string>).clear();
+		expect(history.referencedAssetIds).toEqual(new Set([other.id]));
+		history.undo();
+		expect(history.current.assets).toEqual([other]);
+		history.redo();
+		expect(history.current.assets).toEqual([]);
+	});
+
+	test('color edits create an explicit override while reset restores the model palette', () => {
+		const project = createProject(source);
+		const object = { ...createObject(source, '011', 'pedestal'), kind: 'imported', assetId: asset.id, color: '#ffffff' };
+		const imported = applyOperations(source, project, { expectedRevision: 0, operations: [{ type: 'registerAsset', asset }, { type: 'addObject', object }] });
+		const painted = applyOperations(source, imported, { expectedRevision: 1, operations: [{ type: 'setMaterial', id: object.id, color: '#ABCDEF' }] });
+		expect(painted.materialOverrides[object.id]).toEqual({ finish: 'paint', color: '#abcdef', roughness: 0.68, textureScale: 1, bumpStrength: 1 });
+		const reset = applyOperations(source, painted, { expectedRevision: 2, operations: [{ type: 'setSurfaceMaterial', ids: [object.id], material: null }] });
+		expect(reset.materialOverrides[object.id]).toBeUndefined();
+		const removed = applyOperations(source, painted, { expectedRevision: 2, operations: [{ type: 'removeObject', id: object.id }] });
+		expect(removed.assets).toEqual([asset]);
+		expect(removed.materialOverrides[object.id]).toBeUndefined();
 	});
 });

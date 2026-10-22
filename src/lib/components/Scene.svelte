@@ -17,6 +17,8 @@
   import { m } from '#lib/paraglide/messages.js';
   import { VrController, type VrActions, type VrStatus, type VrError } from '#lib/scene/vr.js';
   import { ObjectDrag } from '#lib/scene/object-drag.js';
+  import { PropModels } from '#lib/scene/prop-models.js';
+  import type { AssetMeshes } from '#lib/props/types.js';
 
   interface Props {
     source: Scene;
@@ -35,16 +37,18 @@
     canEdit?: boolean;
     onedit?: (batch: OperationBatch) => boolean;
     ondragchange?: (active: boolean) => void;
+    assetMeshes?: AssetMeshes;
   }
 
-  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange, onvrready, onvrstatus, canEdit = false, onedit, ondragchange }: Props = $props();
+  let { source, project, selectedId, roomCode, onselect, onroom, showCeilings, renderQuality = 'balanced', command, onerror, onmodechange, onvrready, onvrstatus, canEdit = false, onedit, ondragchange, assetMeshes = {} }: Props = $props();
   const context = useThrelte();
   const architecture = new Group();
   const furniture = new Group();
   const environment = new Group();
   const meshes = new Map<string, Mesh>();
-  const designMeshes = new Map<string, { object: DesignObject; group: Group; material: MeshStandardMaterial }>();
+  const designMeshes = new Map<string, { object: DesignObject; group: Group; material?: MeshStandardMaterial }>();
   const surfaces = untrack(() => new SceneMaterials(source));
+  const propModels = new PropModels(surfaces);
   const raycaster = new Raycaster();
   const mouse = new Vector2();
   const keys = new Set<string>();
@@ -148,6 +152,15 @@
       selection.material.dispose();
     }
     selection = undefined;
+  }
+
+  function removeFurniture(id: string): void {
+    const entry = designMeshes.get(id);
+    if (!entry) { return; }
+    furniture.remove(entry.group);
+    if (entry.object.kind === 'imported') { propModels.disposeInstance(entry.group); }
+    else { disposeGroup(entry.group); }
+    designMeshes.delete(id);
   }
 
   function selectAt(event: PointerEvent): void {
@@ -348,6 +361,8 @@
       localLights?.dispose();
       localLights = undefined;
       context.scene.remove(architecture, furniture, environment);
+      for (const id of designMeshes.keys()) { removeFurniture(id); }
+      propModels.dispose();
       disposeGroup(architecture);
       disposeGroup(furniture);
       disposeGroup(environment);
@@ -387,33 +402,46 @@
     }
     const objects = project.objects;
     const overrides = project.materialOverrides;
+    const assets = project.assets;
+    const importedMeshes = assetMeshes;
     const activeIds = new Set(objects.map((object) => object.id));
     let shadowsChanged = false;
     for (const [id, entry] of designMeshes) {
       if (activeIds.has(id)) {
         continue;
       }
-      furniture.remove(entry.group);
-      disposeGroup(entry.group);
-      designMeshes.delete(id);
+      removeFurniture(id);
       shadowsChanged = true;
     }
     for (const object of objects) {
       let entry = designMeshes.get(object.id);
-      const geometryChanged = !entry || entry.object.kind !== object.kind || entry.object.dimensions.some((value, index) => value !== object.dimensions[index]);
+      const geometryChanged = !entry || entry.object.kind !== object.kind
+        || (object.kind === 'imported' ? entry.object.kind === 'imported' && entry.object.assetId !== object.assetId
+          : entry.object.dimensions.some((value, index) => value !== object.dimensions[index]));
       if (geometryChanged) {
-        if (entry) {
-          furniture.remove(entry.group);
-          disposeGroup(entry.group);
+        if (entry) { removeFurniture(object.id); }
+        if (object.kind === 'imported') {
+          const asset = assets.find((asset) => asset.id === object.assetId);
+          const mesh = importedMeshes[object.assetId];
+          if (!asset || !mesh) { throw new Error(m.prop_missing_mesh()); }
+          entry = { object, group: propModels.create(object, asset, mesh) };
+        } else {
+          const material = surfaces.createDesign(object, overrides[object.id]);
+          entry = { object, group: designGroup(object, material), material };
         }
-        const material = surfaces.createDesign(object, overrides[object.id]);
-        const group = designGroup(object, material);
-        entry = { object, group, material };
         designMeshes.set(object.id, entry);
-        furniture.add(group);
+        furniture.add(entry.group);
         shadowsChanged = true;
       }
       if (!entry) {
+        continue;
+      }
+      if (object.kind === 'imported') {
+        if (entry.object.rotationY !== object.rotationY
+          || entry.object.position.some((value, index) => value !== object.position[index])
+          || entry.object.dimensions.some((value, index) => value !== object.dimensions[index])) { shadowsChanged = true; }
+        propModels.update(entry.group, object, overrides[object.id] ?? null);
+        entry.object = object;
         continue;
       }
       if (entry.object.rotationY !== object.rotationY || entry.object.position.some((value, index) => value !== object.position[index])) {
@@ -429,7 +457,7 @@
           }
         });
       }
-      surfaces.applyDesign(entry.material, object, overrides[object.id]);
+      surfaces.applyDesign(entry.material!, object, overrides[object.id]);
       entry.object = object;
     }
     if (shadowsChanged) {

@@ -34,6 +34,28 @@ Otwórz **http://127.0.0.1:5173**. Proces działa wyłącznie na loopback. Nie w
 
 Skróty edycji nie przechwytują pisania w polach formularzy.
 
+## Wyposażenie z Revita
+
+Kliknij „Biblioteka modeli” nad sceną, wybierz `Revit files.zip`, obejrzyj podgląd i dodaj wybrany mebel do pomieszczenia. Dla dostarczonej paczki pozostaw **metry, Z-up**. Import odczytuje największy OBJ i jego MTL, nie natywne RVT ani FBX. Przetwarzanie odbywa się lokalnie w workerze przeglądarki; pliki nie są wysyłane na serwer. Archiwum i model źródłowy budynku pozostają niezmienione.
+
+Paczka zawiera siedem typów: dwa stoły konferencyjne, trzy krzesła i dwie szafy. Import składa kompletne rodziny z części, rozpoznaje 27 powtórzonych instancji i pomija 573 grupy architektury. Dodanie pierwszego mebla zapisuje bibliotekę siedmiu typów oraz jedną instancję jako jeden krok historii. Pozostałe można dodawać bez ponownego czytania archiwum. Nie przenosi automatycznie źródłowej aranżacji ani drugiego budynku.
+
+Zachowane są rzeczywista siatka, kolory i przezroczystość MTL. Konwersja dotyczy wyłącznie importowanego wyposażenia: metry, Y-up, środek obrysu XZ i podstawa na Y=0. Mebel można przeciągać, obracać, skalować, duplikować i usuwać. Zmiana wykończenia dotyczy nieprzezroczystych, niemetalowych części; reset przywraca paletę z pliku. Kolizje spaceru/VR pozostają konserwatywnym obrysem całego mebla, nie siatką siedziska czy nóg.
+
+Import zachowuje UV eksportu; skala nakładanej faktury zależy od tych UV i skalowania instancji. Nie odtwarzamy materiałów proceduralnych Revita ani ich fizycznego mapowania.
+
+Biblioteka przechowuje każdą skompresowaną siatkę raz; instancje współdzielą bufory geometrii GPU. Dane tej paczki zajmują około 632 KB przed narzutem JSON. Zapis lokalny i eksport projektu v4 zawierają dane modeli, więc JSON działa także w nowej przeglądarce i w `/vr`, bez oryginalnego ZIP. Projekty v1–v3 są migrowane. Undo/redo zachowuje potrzebne siatki w pamięci bieżącej sesji. Codex dostaje tylko nazwy, identyfikatory, wymiary i liczniki, nie wierzchołki ani archiwum; może wstawiać instancje już zarejestrowanych modeli.
+
+Pierwszy zakres obsługuje także osobny OBJ z MTL i pojedynczy kompletny obiekt OBJ. Automatyczne składanie wieloczęściowych rodzin jest zweryfikowane dla siedmiu rodzin z tej paczki. Inne niejednoznaczne grupy są odrzucane zamiast tworzyć niekompletne meble. Brak bezpośredniego odczytu RVT/RFA, zewnętrznych tekstur, animacji i ogólnego importera BIM. Nie dodawaj nieznanych rodzin przez zmianę samej nazwy.
+
+Limity: pliki wejściowe 160 MB, OBJ 64 MiB, MTL 2 MiB, 24 typy, 50 tys. trójkątów na typ, 150 tys. w bibliotece i 500 tys. w instancjach. Dane modeli mają budżet 1,5 mln znaków base64, cały przenośny projekt 2 MB, a pamięć modeli historii 3 mln znaków. Zbyt duży lub niepoprawny import nie zmienia projektu. Błąd limitu `localStorage` jest widoczny; projekt można wyeksportować.
+
+Diagnostyka rzeczywistej paczki bez zmiany plików:
+
+```sh
+bun scripts/prepare-props.ts 'Revit files.zip'
+```
+
 ## Języki
 
 Selektor w nagłówku przełącza polski, angielski i włoski. Polski jest domyślny. Wybór zapisuje cookie dla tego adresu, bez prefiksów językowych w URL. Codex otrzymuje instrukcję odpowiadania w wybranym języku.
@@ -131,6 +153,7 @@ bun run test:browser
 bun run test:i18n
 bun run test:lights
 bun run test:drag
+bun run test:props
 bun run test:surfaces
 bun run test:vr
 bun run test:vr-server
@@ -142,13 +165,17 @@ Test przeglądarki wymaga uruchomionego `bun run dev` i Chromium z Playwright (`
 
 `test:drag` sprawdza natywne przeciąganie myszą i dotykiem, podgląd bez zapisu i alokacji buforów/shaderów, przyciągnięcie do podłogi, jeden krok undo/redo, odświeżenie i anulowanie gestu. Weryfikuje ochronę architektury, brak edycji w `/vr` i brak rysowania WebGL w spoczynku. Status Codexa jest symulowany; test nie wysyła poleceń do modelu.
 
+`test:props` wymaga dostarczonego `Revit files.zip` (lub `PROP_ARCHIVE` wskazującego tę samą paczkę). Sprawdza worker, siedem podglądów, rzeczywiste rysowanie indeksowanej geometrii, skalę, materiały, jeden krok historii, zapis, odświeżenie, przenośny JSON, mobile i read-only `/vr`. Symulowana odpowiedź AI sprawdza wspólne operacje i brak siatek w żądaniu; nie potwierdza rzeczywistej odpowiedzi Codexa ani wydajności fizycznych gogli.
+
 `APPEARANCE_SMOKE=1 bun run test:browser` zamiast dodawania gablot sprawdza rzeczywistą zmianę wszystkich ścian przestrzeni 011 na kamień, zachowanie wyposażenia i cofnięcie całej transakcji.
 
 `bun scripts/probe-codex.ts --details` wykonuje rzeczywistą zmianę materiału wyposażenia na drewno z wypukłością 1.4 w testowym projekcie w pamięci, bez nadpisywania aranżacji przeglądarki.
 
 `bun scripts/probe-codex.ts --lights` sprawdza rzeczywiste dodanie lampy i zmianę światła dziennego przez Codexa. Używa projektu w pamięci; nie modyfikuje zapisu przeglądarki.
 
-`test:lights` sprawdza ręczną edycję lamp, zapis v3, undo/redo, import/eksport, dzień/noc oraz rzeczywistą zmianę pikseli i powrót identycznego obrazu po undo. Konto Codex jest w tym teście symulowane. `test:surfaces` tworzy bliskie porównanie kamienia, cegły i betonu przy wypukłości 0/1/2, bez zmiany koloru, kamery i światła. Sprawdza też zachowanie liczby tekstur, geometrii i shaderów. Oba testy używają Chromium i uruchomionego serwera deweloperskiego.
+`bun scripts/probe-codex.ts --props` po sprawdzeniu logowania odczytuje rzeczywistą paczkę i prosi Codexa o dodanie jednej instancji Chair-Task. Sprawdza zarejestrowany zasób, skalę i jedną rewizję bez modyfikowania zapisu przeglądarki. Wysyła tylko metadane; wymaga działającego lokalnego procesu Codexa i dostępnego limitu konta.
+
+`test:lights` sprawdza ręczną edycję lamp, zapis v4, undo/redo, import/eksport, dzień/noc oraz rzeczywistą zmianę pikseli i powrót identycznego obrazu po undo. Konto Codex jest w tym teście symulowane. `test:surfaces` tworzy bliskie porównanie kamienia, cegły i betonu przy wypukłości 0/1/2, bez zmiany koloru, kamery i światła. Sprawdza też zachowanie liczby tekstur, geometrii i shaderów. Oba testy używają Chromium i uruchomionego serwera deweloperskiego.
 
 `test:vr` instaluje IWER wyłącznie wewnątrz testowanej strony. Sprawdza brak WebXR, odmowę zgody, natywną ścieżkę sesji, stereo i faktyczne rysowanie WebGL, ruch kontrolerem, zakończenie sesji, tymczasowy import oraz brak zapisów projektu i żądań API. Emulator jest zależnością deweloperską, nie trafia do aplikacji. `test:vr-server` wymaga wcześniejszego builda i OpenSSL; tworzy tymczasowy certyfikat testowy, uruchamia serwer tylko na loopback i sprawdza dopuszczone zasoby oraz blokady HTTP. Nie konfiguruje zaufania na urządzeniach ani serwera LAN.
 

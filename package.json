@@ -19,6 +19,7 @@
     "test:i18n": "bun scripts/i18n-smoke.ts",
     "test:lights": "bun scripts/lights-smoke.ts",
     "test:drag": "bun scripts/drag-smoke.ts",
+    "test:props": "bun scripts/props-smoke.ts",
     "test:vr": "bun scripts/vr-smoke.ts",
     "test:vr-server": "bun scripts/vr-server-smoke.ts",
     "test:surfaces": "bun scripts/surface-comparison.ts",

@@ -1,17 +1,18 @@
 import { m } from '#lib/paraglide/messages.js';
 import type { Scene, SceneObject, Vec2, Vec3 } from './model-types';
-import { DEFAULT_BUMP_STRENGTH, MATERIAL_FINISHES, MAX_BUMP_STRENGTH, MAX_TEXTURE_SCALE, MIN_TEXTURE_SCALE, type SurfaceMaterial } from './materials';
+import { DEFAULT_BUMP_STRENGTH, defaultDesignMaterial, MATERIAL_FINISHES, MAX_BUMP_STRENGTH, MAX_TEXTURE_SCALE, MIN_TEXTURE_SCALE, type SurfaceMaterial } from './materials';
 import { LIGHT_KINDS, LIGHT_NAMES, MAX_LIGHT_ANGLE, MAX_LIGHT_POWER, MAX_LIGHT_RANGE, MAX_LIGHTS, MIN_LIGHT_ANGLE, MIN_LIGHT_RANGE, type DesignLight, type LightKind, type LightPatch, type Lighting } from './lights';
+import { ASSET_ID, MAX_ASSETS, MAX_ASSET_CATALOG_TRIANGLES, MAX_ASSET_PARTS, MAX_ASSET_TRIANGLES, MAX_PROP_TRIANGLES, type ModelAsset } from './props/types';
 
 export type { MaterialFinish, SurfaceMaterial } from './materials';
 
-export type ObjectKind = 'showcase' | 'pedestal' | 'panel' | 'bench';
+export type PrimitiveObjectKind = 'showcase' | 'pedestal' | 'panel' | 'bench';
+export type ObjectKind = PrimitiveObjectKind | 'imported';
 export type ObjectOrigin = 'demo' | 'user' | 'ai';
 
-export interface DesignObject {
+interface ObjectFields {
 	readonly id: string;
 	readonly name: string;
-	readonly kind: ObjectKind;
 	readonly roomCode: string;
 	/** Centre in XZ, with the base (not the centre) at Y. All distances are metres. */
 	readonly position: Vec3;
@@ -21,11 +22,18 @@ export interface DesignObject {
 	readonly origin: ObjectOrigin;
 }
 
+export type DesignObject = ObjectFields & (
+	| { readonly kind: PrimitiveObjectKind }
+	| { readonly kind: 'imported'; readonly assetId: string }
+);
+
 export interface Project {
-	readonly version: 3;
+	readonly version: 4;
 	readonly sourceId: string;
 	readonly sourceRevision: number;
 	readonly revision: number;
+	/** Immutable model metadata; verified geometry belongs to the local project file. */
+	readonly assets: readonly ModelAsset[];
 	readonly objects: readonly DesignObject[];
 	/** Source and furniture appearance only; source geometry and provenance stay immutable. */
 	readonly materialOverrides: Readonly<Record<string, SurfaceMaterial>>;
@@ -34,6 +42,7 @@ export interface Project {
 }
 
 export type Operation =
+	| { readonly type: 'registerAsset'; readonly asset: ModelAsset }
 	| { readonly type: 'addObject'; readonly object: DesignObject }
 	| { readonly type: 'moveObject'; readonly id: string; readonly position: Vec3 }
 	| { readonly type: 'rotateObject'; readonly id: string; readonly rotationY: number }
@@ -54,7 +63,7 @@ export interface OperationBatch {
 export const PROJECT_STORAGE_KEY = 'mia02-interior-project:v1';
 export const MAX_OPERATIONS = 100;
 export const MAX_OBJECTS = 200;
-export const OBJECT_NAMES: Readonly<Record<ObjectKind, string>> = {
+export const OBJECT_NAMES: Readonly<Record<PrimitiveObjectKind, string>> = {
 	showcase: 'Gablota',
 	pedestal: 'Postument',
 	panel: 'Panel wystawowy',
@@ -66,6 +75,7 @@ const MAX_DIMENSION = 20;
 const MIN_DIMENSION = 0.05;
 const MAX_ROTATION = Math.PI * 200;
 const MAX_NAME_LENGTH = 100;
+const MAX_SOURCE_NAME_LENGTH = 255;
 const POSITION_STEP = 0.5;
 const GEOMETRY_EPSILON = 1e-7;
 const MAX_HISTORY = 100;
@@ -76,7 +86,7 @@ const KINDS: readonly string[] = ['showcase', 'pedestal', 'panel', 'bench'];
 const ORIGINS: readonly string[] = ['demo', 'user', 'ai'];
 const LIGHT_FIELDS = ['id', 'name', 'kind', 'roomCode', 'position', 'target', 'color', 'power', 'range', 'angle', 'enabled', 'origin'];
 const LIGHT_PATCH_FIELDS = LIGHT_FIELDS.filter((field) => field !== 'id' && field !== 'origin');
-const DEFAULTS: Readonly<Record<ObjectKind, { dimensions: Vec3; color: string }>> = {
+const DEFAULTS: Readonly<Record<PrimitiveObjectKind, { dimensions: Vec3; color: string }>> = {
 	showcase: { dimensions: [1.2, 1.5, 0.7], color: '#749b94' },
 	pedestal: { dimensions: [0.7, 0.9, 0.7], color: '#e0d7c4' },
 	panel: { dimensions: [2, 2.1, 0.16], color: '#c2a185' },
@@ -134,11 +144,43 @@ function nextRevision(value: number): number {
 	return value + 1;
 }
 
-function parseObject(source: Scene, input: unknown): DesignObject {
+function parseAsset(input: unknown): ModelAsset {
+	const value = record(input, 'Model asset');
+	exactKeys(value, ['id', 'name', 'sourceName', 'dimensions', 'triangleCount', 'partCount'], 'Model asset');
+	if (typeof value.id !== 'string' || !ASSET_ID.test(value.id)) {
+		throw new Error('Invalid model asset ID.');
+	}
+	for (const [field, maximum] of [['name', MAX_NAME_LENGTH], ['sourceName', MAX_SOURCE_NAME_LENGTH]] as const) {
+		const text = value[field];
+		if (typeof text !== 'string' || text.trim().length === 0 || text.length > maximum || /[\u0000-\u001f]/.test(text)) {
+			throw new Error(`Invalid model asset ${field}.`);
+		}
+	}
+	const triangleCount = boundedNumber(value.triangleCount, 1, MAX_ASSET_TRIANGLES, 'Asset triangle count');
+	const partCount = boundedNumber(value.partCount, 1, MAX_ASSET_PARTS, 'Asset part count');
+	if (!Number.isSafeInteger(triangleCount) || !Number.isSafeInteger(partCount)) {
+		throw new Error('Model asset counts must be integers.');
+	}
+	if (partCount > triangleCount) {
+		throw new Error('Each model asset part requires a triangle.');
+	}
+
+	return Object.freeze({
+		id: value.id,
+		name: (value.name as string).trim(),
+		sourceName: (value.sourceName as string).trim(),
+		dimensions: vector(value.dimensions, MIN_DIMENSION, MAX_DIMENSION, 'Asset dimensions'),
+		triangleCount,
+		partCount
+	});
+}
+
+function parseObject(source: Scene, input: unknown, assets: readonly ModelAsset[] = []): DesignObject {
 	const value = record(input, m.err_label_object());
+	const imported = value.kind === 'imported';
 	exactKeys(
 		value,
-		['id', 'name', 'kind', 'roomCode', 'position', 'rotationY', 'dimensions', 'color', 'origin'],
+		['id', 'name', 'kind', 'roomCode', 'position', 'rotationY', 'dimensions', 'color', 'origin', ...(imported ? ['assetId'] : [])],
 		m.err_label_object()
 	);
 	if (typeof value.id !== 'string' || !DESIGN_ID.test(value.id)) {
@@ -155,8 +197,11 @@ function parseObject(source: Scene, input: unknown): DesignObject {
 	) {
 		throw new Error(m.err_object_name());
 	}
-	if (typeof value.kind !== 'string' || !KINDS.includes(value.kind)) {
+	if (typeof value.kind !== 'string' || (!imported && !KINDS.includes(value.kind))) {
 		throw new Error(m.err_object_kind());
+	}
+	if (imported && !assets.some((asset) => asset.id === value.assetId)) {
+		throw new Error('Imported object requires a registered model asset.');
 	}
 	if (typeof value.origin !== 'string' || !ORIGINS.includes(value.origin)) {
 		throw new Error(m.err_object_origin());
@@ -177,17 +222,19 @@ function parseObject(source: Scene, input: unknown): DesignObject {
 		throw new Error(m.err_object_height());
 	}
 
-	return Object.freeze({
+	const fields: ObjectFields = {
 		id: value.id,
 		name: value.name.trim(),
-		kind: value.kind as ObjectKind,
 		roomCode: value.roomCode,
 		position,
 		rotationY: boundedNumber(value.rotationY, -MAX_ROTATION, MAX_ROTATION, m.err_label_rotation()),
 		dimensions,
 		color: value.color.toLowerCase(),
 		origin: value.origin as ObjectOrigin
-	});
+	};
+	return imported
+		? Object.freeze({ ...fields, kind: 'imported', assetId: value.assetId as string })
+		: Object.freeze({ ...fields, kind: value.kind as PrimitiveObjectKind });
 }
 
 function parseSurfaceMaterial(input: unknown): SurfaceMaterial {
@@ -352,16 +399,15 @@ function fitsRoom(source: Scene, object: DesignObject): boolean {
 export function createObject(
 	source: Scene,
 	roomCode: string,
-	kind: ObjectKind,
+	kind: PrimitiveObjectKind,
 	origin: ObjectOrigin = 'user'
 ): DesignObject {
 	const room = source.rooms.find((item) => item.sourceCode === roomCode);
-	const floor = source.objects.find((item) => item.id === room?.floorObjectId);
-	if (!room || !floor || !KINDS.includes(kind)) {
+	if (!room || !KINDS.includes(kind)) {
 		throw new Error(m.err_room_or_kind());
 	}
 
-	const object: DesignObject = {
+	return placeObject(source, {
 		id: `design-${crypto.randomUUID()}`,
 		name: OBJECT_NAMES[kind],
 		kind,
@@ -371,9 +417,44 @@ export function createObject(
 		dimensions: DEFAULTS[kind].dimensions,
 		color: DEFAULTS[kind].color,
 		origin
-	};
+	});
+}
+
+export function createImportedObject(
+	source: Scene,
+	roomCode: string,
+	input: ModelAsset,
+	origin: ObjectOrigin = 'user'
+): DesignObject {
+	const asset = parseAsset(input);
+	const room = source.rooms.find((item) => item.sourceCode === roomCode);
+	if (!room) {
+		throw new Error(m.err_room_code_hint());
+	}
+
+	return placeObject(source, {
+		id: `design-${crypto.randomUUID()}`,
+		name: asset.name,
+		kind: 'imported',
+		assetId: asset.id,
+		roomCode,
+		position: [room.labelPosition[0], 0, room.labelPosition[2]],
+		rotationY: 0,
+		dimensions: asset.dimensions,
+		color: '#ffffff',
+		origin
+	}, [asset]);
+}
+
+/** Place either model kind against the same authoritative room floor. */
+function placeObject(source: Scene, object: DesignObject, assets: readonly ModelAsset[] = []): DesignObject {
+	const room = source.rooms.find((item) => item.sourceCode === object.roomCode);
+	const floor = source.objects.find((item) => item.id === room?.floorObjectId);
+	if (!floor) {
+		throw new Error(m.err_room_or_kind());
+	}
 	if (fitsRoom(source, object)) {
-		return parseObject(source, object);
+		return parseObject(source, object, assets);
 	}
 
 	const { outer } = worldFootprint(floor);
@@ -385,7 +466,7 @@ export function createObject(
 		for (let z = minimumZ + POSITION_STEP; z < maximumZ; z += POSITION_STEP) {
 			const candidate = { ...object, position: [x, 0, z] as Vec3 };
 			if (fitsRoom(source, candidate)) {
-				return parseObject(source, candidate);
+				return parseObject(source, candidate, assets);
 			}
 		}
 	}
@@ -419,7 +500,7 @@ export function createLight(
 export function createProject(source: Scene): Project {
 	const objects: DesignObject[] = [];
 	if (source.rooms.some((room) => room.sourceCode === '011')) {
-		const seeds: readonly { kind: ObjectKind; position: Vec3 }[] = [
+		const seeds: readonly { kind: PrimitiveObjectKind; position: Vec3 }[] = [
 			{ kind: 'showcase', position: [-16, 0, 0.7] },
 			{ kind: 'showcase', position: [-13, 0, 0.7] },
 			{ kind: 'pedestal', position: [-14.5, 0, -2] },
@@ -438,10 +519,11 @@ export function createProject(source: Scene): Project {
 	}
 
 	return parseProject(source, {
-		version: 3,
+		version: 4,
 		sourceId: source.id,
 		sourceRevision: source.revision,
 		revision: 0,
+		assets: [],
 		objects,
 		materialOverrides: {},
 		lights: [],
@@ -453,20 +535,36 @@ export function parseProject(source: Scene, input: unknown): Project {
 	const value = record(input, m.err_label_project());
 	const versionOne = value.version === 1;
 	const legacy = value.version === 1 || value.version === 2;
+	const hasAssets = value.version === 4;
 	exactKeys(value, versionOne
 		? ['version', 'sourceId', 'sourceRevision', 'revision', 'objects']
 		: legacy ? ['version', 'sourceId', 'sourceRevision', 'revision', 'objects', 'materialOverrides']
-			: ['version', 'sourceId', 'sourceRevision', 'revision', 'objects', 'materialOverrides', 'lights', 'lighting'], m.err_label_project());
-	if ((value.version !== 1 && value.version !== 2 && value.version !== 3) || value.sourceId !== source.id || value.sourceRevision !== source.revision) {
+			: ['version', 'sourceId', 'sourceRevision', 'revision', 'objects', 'materialOverrides', 'lights', 'lighting', ...(hasAssets ? ['assets'] : [])], m.err_label_project());
+	if ((value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4) || value.sourceId !== source.id || value.sourceRevision !== source.revision) {
 		throw new Error(m.err_project_version());
+	}
+	const assetInputs = hasAssets ? value.assets : [];
+	if (!Array.isArray(assetInputs) || assetInputs.length > MAX_ASSETS) {
+		throw new Error(`A project supports at most ${MAX_ASSETS} model assets.`);
+	}
+	const assets = assetInputs.map(parseAsset);
+	if (new Set(assets.map((asset) => asset.id)).size !== assets.length) {
+		throw new Error('Model asset IDs must be unique.');
+	}
+	if (assets.reduce((sum, asset) => sum + asset.triangleCount, 0) > MAX_ASSET_CATALOG_TRIANGLES) {
+		throw new Error(`Model assets exceed ${MAX_ASSET_CATALOG_TRIANGLES} triangles.`);
 	}
 	if (!Array.isArray(value.objects) || value.objects.length > MAX_OBJECTS) {
 		throw new Error(m.err_project_max_objects({ maximum: MAX_OBJECTS }));
 	}
 
-	const objects = value.objects.map((object) => parseObject(source, object));
+	const objects = value.objects.map((object) => parseObject(source, object, assets));
 	if (new Set(objects.map((object) => object.id)).size !== objects.length) {
 		throw new Error(m.err_unique_ids());
+	}
+	const triangleCount = objects.reduce((sum, object) => sum + (object.kind === 'imported' ? assets.find((asset) => asset.id === object.assetId)!.triangleCount : 0), 0);
+	if (triangleCount > MAX_PROP_TRIANGLES) {
+		throw new Error(`Imported objects exceed ${MAX_PROP_TRIANGLES} rendered triangles.`);
 	}
 	const overrides = versionOne ? {} : record(value.materialOverrides, m.err_label_surface_materials());
 	const objectIds = new Set([...source.objects, ...objects].map((object) => object.id));
@@ -487,10 +585,11 @@ export function parseProject(source: Scene, input: unknown): Project {
 	}
 
 	return Object.freeze({
-		version: 3,
+		version: 4,
 		sourceId: source.id,
 		sourceRevision: source.revision,
 		revision: revision(value.revision),
+		assets: Object.freeze(assets),
 		objects: Object.freeze(objects),
 		materialOverrides: Object.freeze(materialOverrides),
 		lights: Object.freeze(lights),
@@ -518,12 +617,22 @@ export function applyOperations(source: Scene, project: Project, input: unknown)
 	}
 
 	const validated = parseProject(source, project);
+	const assets = [...validated.assets];
 	const objects = [...validated.objects];
 	const materialOverrides = { ...validated.materialOverrides };
 	const lights = [...validated.lights];
 	let lighting = validated.lighting;
 	for (const inputOperation of batch.operations) {
 		const operation = record(inputOperation, m.err_label_operation());
+		if (operation.type === 'registerAsset') {
+			exactKeys(operation, ['type', 'asset'], 'registerAsset');
+			const asset = parseAsset(operation.asset);
+			if (assets.some((entry) => entry.id === asset.id)) {
+				throw new Error('Model asset is already registered.');
+			}
+			assets.push(asset);
+			continue;
+		}
 		if (operation.type === 'addLight') {
 			exactKeys(operation, ['type', 'light'], 'addLight');
 			const light = parseLight(source, operation.light);
@@ -559,7 +668,7 @@ export function applyOperations(source: Scene, project: Project, input: unknown)
 		}
 		if (operation.type === 'addObject') {
 			exactKeys(operation, ['type', 'object'], 'addObject');
-			const object = parseObject(source, operation.object);
+			const object = parseObject(source, operation.object, assets);
 			if (objects.some((item) => item.id === object.id)) {
 				throw new Error(m.err_object_exists({ id: object.id }));
 			}
@@ -604,21 +713,23 @@ export function applyOperations(source: Scene, project: Project, input: unknown)
 		switch (operation.type) {
 			case 'moveObject':
 				exactKeys(operation, ['type', 'id', 'position'], 'moveObject');
-				objects[index] = parseObject(source, { ...object, position: operation.position });
+				objects[index] = parseObject(source, { ...object, position: operation.position }, assets);
 				break;
 			case 'rotateObject':
 				exactKeys(operation, ['type', 'id', 'rotationY'], 'rotateObject');
-				objects[index] = parseObject(source, { ...object, rotationY: operation.rotationY });
+				objects[index] = parseObject(source, { ...object, rotationY: operation.rotationY }, assets);
 				break;
 			case 'resizeObject':
 				exactKeys(operation, ['type', 'id', 'dimensions'], 'resizeObject');
-				objects[index] = parseObject(source, { ...object, dimensions: operation.dimensions });
+				objects[index] = parseObject(source, { ...object, dimensions: operation.dimensions }, assets);
 				break;
 			case 'setMaterial':
 				exactKeys(operation, ['type', 'id', 'color'], 'setMaterial');
-				objects[index] = parseObject(source, { ...object, color: operation.color });
+				objects[index] = parseObject(source, { ...object, color: operation.color }, assets);
 				if (materialOverrides[object.id]) {
 					materialOverrides[object.id] = Object.freeze({ ...materialOverrides[object.id]!, color: objects[index]!.color });
+				} else if (object.kind === 'imported') {
+					materialOverrides[object.id] = Object.freeze(defaultDesignMaterial(objects[index]!));
 				}
 				break;
 			case 'removeObject':
@@ -631,7 +742,7 @@ export function applyOperations(source: Scene, project: Project, input: unknown)
 		}
 	}
 
-	return parseProject(source, { ...validated, revision: nextRevision(project.revision), objects, materialOverrides, lights, lighting });
+	return parseProject(source, { ...validated, revision: nextRevision(project.revision), assets, objects, materialOverrides, lights, lighting });
 }
 
 export class ProjectHistory {
@@ -655,6 +766,17 @@ export class ProjectHistory {
 
 	get canRedo(): boolean {
 		return this.#redo.length > 0;
+	}
+
+	/** Keep local model data alive while any reversible project still owns it. */
+	get referencedAssetIds(): ReadonlySet<string> {
+		const ids = new Set<string>();
+		for (const project of [this.#current, ...this.#undo, ...this.#redo]) {
+			for (const asset of project.assets) {
+				ids.add(asset.id);
+			}
+		}
+		return ids;
 	}
 
 	apply(batch: unknown): Project {
